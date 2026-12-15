@@ -170,6 +170,7 @@ const horaTxt=c=>{const [a,b]=intervalo(c);const f=m=>String(Math.floor(m/60)).p
 function migrar(d){
   const o={inf:d.inf||d.salas||2,coc:d.coc||1,salones:(d.salones||[]).map(x=>typeof x==='string'?{n:x,cap:0}:x),clases:d.clases};
   o.clases.forEach(c=>{if(!c.tipo)c.tipo='clase';
+    if(c.grupo==='ALIMENTACIÓN (TRAY.II, MOD. 3)'||c.grupo==='F.PB')c.grupo='FA1';
     // Importaciones anteriores traían «9º EDUCACIÓN MEDIA BÁSICA»: se deja solo el grupo («9º»)
     if(c.grupo){const m=c.grupo.match(/^(\d+\s*[º°])\s+[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ ().,]{5,}$/);if(m)c.grupo=m[1].replace(/\s/g,'')}if(c.rec===undefined)c.rec=c.sala?'inf':'';if(c.salon===undefined)c.salon='';delete c.sala});
   return o;
@@ -367,8 +368,13 @@ function leerExcel(wb){
       if(dia<0||a==='tipo de curso')continue;
       const D=val(r,3), ori=val(r,4), tipo=val(r,0);
       if(!D&&!ori)continue;
-      filas.push({r,dia,D:D||tipo||ori,tipo});
+      filas.push({r,dia,D,ori,tipo});
     }
+    // Filas sin grupo escrito: se toma el grupo de otra fila de la misma orientación (ej. FA1)
+    const porOri={};
+    filas.forEach(f=>{if(f.D&&f.ori&&!porOri[f.ori]&&/\d/.test(f.D))porOri[f.ori]=f.D});
+    filas.forEach(f=>{if(!f.D&&f.ori&&porOri[f.ori])f.D=porOri[f.ori]});
+    filas.forEach(f=>{if(!f.D)f.D=f.tipo||f.ori});
     filas.forEach(f=>{
       const grupo=f.D;
       for(let c=5;c<=12;c++){
