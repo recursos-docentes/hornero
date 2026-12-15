@@ -5,72 +5,86 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Controlador de horarios</title>
 <style>
-:root{--bg:#f6f7fb;--card:#fff;--ink:#1f2937;--mut:#6b7280;--line:#e5e7eb;--acc:#7c3aed;--ok:#dcfce7;--okt:#166534;--warn:#fef3c7;--warnt:#92400e;--bad:#fee2e2;--badt:#991b1b}
+:root{--bg:#f4f5f9;--card:#fff;--ink:#111827;--mut:#4b5563;--line:#d9dde5;--field:#8792a2;--acc:#6d28d9;--acc2:#5b21b6;--ok:#dcfce7;--okt:#14532d;--warn:#fef3c7;--warnt:#78350f;--bad:#fee2e2;--badt:#7f1d1d}
 *{box-sizing:border-box}
-body{margin:0;font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:var(--acc);color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-header h1{font-size:18px;margin:0}
-header .sub{font-size:12px;opacity:.85}
-main{max-width:1760px;margin:0 auto;padding:16px;display:grid;gap:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
-.card h2{font-size:15px;margin:0 0 10px}
-button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 11px;cursor:pointer}
+body{margin:0;font:15px/1.5 system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--acc2);color:#fff;padding:14px 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h1{font-size:20px;margin:0;letter-spacing:.2px}
+header .sub{font-size:13px;color:#ede9fe}
+.pill{border:0;border-radius:999px;padding:6px 14px;font-weight:600;font-size:13px;background:#e5e7eb;color:#111827}
+.pill.ok{background:#bbf7d0;color:#14532d}.pill.bad{background:#fecaca;color:#7f1d1d}
+.nav{position:sticky;top:0;z-index:5;display:flex;gap:2px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line);padding:0 16px;box-shadow:0 1px 3px #0001}
+.nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:13px 16px;font-weight:600;color:var(--mut);white-space:nowrap}
+.nav button:hover{background:#f5f3ff;color:var(--acc2)}
+.nav button.on{color:var(--acc2);border-bottom-color:var(--acc)}
+.badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:#d1d5db;color:#111827;font-size:12px;text-align:center}
+.badge.bad{background:#b91c1c;color:#fff}
+main{max-width:1760px;margin:0 auto;padding:18px 16px 8px}
+.tab{display:none;gap:16px}
+.tab.on{display:grid}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 1px 2px #0000000d}
+.card h2{font-size:16px;margin:0 0 12px}
+.hint{color:var(--mut);font-size:13px;margin:10px 0 0}
+button{font:inherit;border:1px solid var(--field);background:#fff;color:var(--ink);border-radius:8px;padding:7px 13px;cursor:pointer}
 button:hover{background:#f3f4f6}
-button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
-button.p:hover{background:#6d28d9}
-header button{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)}
-header button:hover{background:rgba(255,255,255,.28)}
-.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end}
-label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px}
-input,select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:7px;color:var(--ink);background:#fff}
-label.chk{flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:13px;padding-bottom:6px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+button.p{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+button.p:hover{background:var(--acc2)}
+button.danger{color:#991b1b;border-color:#b91c1c}
+button.danger:hover{background:#fee2e2}
+:focus-visible{outline:3px solid #7c3aed;outline-offset:2px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:4px;font-weight:500}
+input,select{font:inherit;padding:7px 9px;border:1px solid var(--field);border-radius:8px;color:var(--ink);background:#fff}
+input:disabled,select:disabled{background:#f3f4f6;color:#6b7280}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{border-radius:999px;padding:6px 14px}
+.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
 table{border-collapse:collapse;width:100%}
-th,td{border:1px solid var(--line);padding:5px 7px;text-align:center;vertical-align:top}
-th{background:#f9fafb;font-size:12px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:center;vertical-align:top}
+th{background:#eef0f4;color:#1f2937;font-size:13px}
 td.l,th.l{text-align:left}
-.cell{font-size:12px;min-width:92px}
+.cell{font-size:13px;min-width:96px}
 .cell b{font-size:14px;display:block}
-.cell small{display:block;color:inherit;opacity:.85;line-height:1.25}
+.cell small{display:block;color:inherit;opacity:.9;line-height:1.3;font-size:12.5px}
 .ok{background:var(--ok);color:var(--okt)}
 .warn{background:var(--warn);color:var(--warnt)}
-.co{background:#e0e7ff;color:#3730a3}
+.co{background:#e0e7ff;color:#312e81}
 .bad{background:var(--bad);color:var(--badt);font-weight:600}
-.empty{color:#9ca3af}
-.legend{display:flex;gap:12px;font-size:12px;margin:0 0 8px;flex-wrap:wrap}
-.legend span{padding:2px 8px;border-radius:5px}
-.alert{border-left:4px solid #dc2626;background:var(--bad);color:var(--badt);padding:8px 12px;border-radius:6px;margin:4px 0;font-size:13px}
-.alert.t{border-color:#d97706;background:var(--warn);color:var(--warnt)}
-.good{border-left:4px solid #16a34a;background:var(--ok);color:var(--okt);padding:8px 12px;border-radius:6px}
+.empty{color:#6b7280}
+.legend{display:flex;gap:8px;font-size:13px;margin:10px 0 0;flex-wrap:wrap}
+.legend span{padding:3px 10px;border-radius:6px;border:1px solid #0000001a}
+.alert{border-left:5px solid #b91c1c;background:var(--bad);color:var(--badt);padding:10px 14px;border-radius:8px;margin:6px 0;font-size:14px}
+.alert.t{border-color:#b45309;background:var(--warn);color:var(--warnt)}
+.good{border-left:5px solid #15803d;background:var(--ok);color:var(--okt);padding:10px 14px;border-radius:8px}
 tr.conf td{background:#fff1f2}
-@keyframes fl{0%{background:#fde68a}100%{background:transparent}}
+@keyframes fl{0%{background:#fde047}100%{background:transparent}}
 tr.flash td{animation:fl 3s ease-out}
-.x{color:#dc2626;border:none;background:none;padding:2px 6px}
+.x{color:#b91c1c;border:none;background:none;padding:2px 8px;font-size:16px}
 .scroll{overflow-x:auto}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 #lista td,#lista th{white-space:nowrap}
+#lista{max-height:62vh;overflow:auto}
+#lista th{position:sticky;top:0;z-index:1}
 #lista td.w{white-space:normal;min-width:230px}
-#lista td.acc{display:flex;gap:4px;align-items:center;border:0}
-@media print{header button,.form,.noprint{display:none}}
+footer{text-align:center;padding:18px;color:var(--mut);font-size:13px}
+@media print{header .pill,.nav,.form,.noprint{display:none}.tab{display:none}.tab.on{display:grid}}
 </style>
 </head>
 <body>
 <header>
-  <div><h1>Controlador de horarios</h1><div class="sub">Control de docentes, salas de informática, cocina y salones</div></div>
-  <div class="row noprint">
-    <button id="bEj">Cargar ejemplo</button>
-    <button id="bExp">Guardar archivo</button>
-    <button id="bImp">Abrir archivo</button>
-    <button id="bXls">Importar Excel de horarios</button>
-    <input type="file" id="fileX" accept=".xlsx,.xls" hidden>
-    <button id="bCsv">Exportar CSV</button>
-    <button id="bClr">Vaciar todo</button>
-    <input type="file" id="file" accept=".json" hidden>
-  </div>
+  <div><h1>Controlador de horarios</h1><div class="sub">Docentes, salas de informática, cocina y salones</div></div>
+  <button id="estado" class="pill" type="button" aria-live="polite">Sin datos</button>
 </header>
+<nav class="nav noprint" id="nav" role="tablist" aria-label="Secciones">
+  <button role="tab" data-tab="libres">🔎 Disponibilidad</button>
+  <button role="tab" data-tab="clases">✏️ Clases</button>
+  <button role="tab" data-tab="horarios">📅 Horarios</button>
+  <button role="tab" data-tab="recursos">🏫 Recursos</button>
+  <button role="tab" data-tab="conflictos">⚠️ Conflictos <span class="badge" id="nConf">0</span></button>
+  <button role="tab" data-tab="config">⚙️ Configuración</button>
+</nav>
 <main>
-  <section class="card" id="libres">
+  <div class="tab" id="t-libres"><section class="card" id="libres">
     <h2>¿Qué está libre? <small style="font-weight:400;color:var(--mut)">(consulta por día y hora)</small></h2>
     <div class="row noprint" style="margin-bottom:10px">
       <label>Día<select id="qDia"></select></label>
@@ -79,21 +93,18 @@ tr.flash td{animation:fl 3s ease-out}
       <button id="qAhora">Ahora</button>
     </div>
     <div id="qRes"></div>
+  </section></div>
+  <div class="tab" id="t-clases"><section class="card noprint">
+    <h2>Datos</h2>
+    <div class="row">
+      <button id="bXls" class="p">Importar Excel de horarios</button>
+      <button id="bExp">Guardar archivo</button>
+      <button id="bImp">Abrir archivo</button>
+      <button id="bCsv">Exportar CSV</button>
+      <input type="file" id="fileX" accept=".xlsx,.xls" hidden>
+      <input type="file" id="file" accept=".json" hidden>
+    </div>
   </section>
-
-  <section class="card" id="alertas"></section>
-
-  <section class="card noprint">
-    <h2>Configuración</h2>
-    <div class="form">
-      <label>Salas de informática (cantidad)<input id="cInf" type="number" min="1" max="10"></label>
-      <label>Cocinas (cantidad)<input id="cCoc" type="number" min="1" max="10"></label>
-      </div>
-    <div style="margin-top:12px"><b style="font-size:13px">Salones</b> <small style="color:var(--mut)">(nombre y capacidad máxima de alumnos)</small>
-      <div id="cSal" style="display:grid;gap:6px;margin-top:6px;max-width:520px"></div>
-      <button id="bSal" style="margin-top:8px">+ Agregar salón</button></div>
-  </section>
-
   <section class="card noprint">
     <h2 id="tForm">Agregar clase</h2>
     <div class="form">
@@ -113,22 +124,6 @@ tr.flash td{animation:fl 3s ease-out}
     <datalist id="dlSalon"></datalist><datalist id="dlDoc"></datalist><datalist id="dlGru"></datalist><datalist id="dlMat"></datalist>
     
   </section>
-
-  <section class="card">
-    <h2>Ocupación de recursos</h2>
-    <div class="tabs" id="tabRec"></div>
-    <div class="tabs" id="tabTur"></div>
-    <div class="legend"><span class="ok">Hay sala libre</span><span class="warn">Salas completas</span><span class="bad">Más docentes que salas</span></div>
-    <div class="scroll" id="grid"></div>
-  </section>
-
-  <section class="card">
-    <h2>Vistas de horarios</h2>
-    <div class="tabs" id="tabVis"><button data-v="dia">Por día (todos los grupos)</button><button data-v="doc">Por docente</button></div>
-    <div class="row noprint" id="vCtl" style="margin-bottom:10px"></div>
-    <div class="scroll" id="vOut"></div>
-  </section>
-
   <section class="card">
     <div class="row" style="justify-content:space-between;margin-bottom:8px">
       <h2 style="margin:0">Clases cargadas (<span id="nCl">0</span>)</h2>
@@ -136,10 +131,42 @@ tr.flash td{animation:fl 3s ease-out}
         <select id="fFil"><option value="">Todos</option></select></label>
     </div>
     <div class="scroll" id="lista"></div>
+  </section></div>
+  <div class="tab" id="t-horarios"><section class="card">
+    <h2>Vistas de horarios</h2>
+    <div class="tabs" id="tabVis"><button data-v="dia">Por día (todos los grupos)</button><button data-v="doc">Por docente</button></div>
+    <div class="row noprint" id="vCtl" style="margin-bottom:10px"></div>
+    <div class="scroll" id="vOut"></div>
+  </section></div>
+  <div class="tab" id="t-recursos"><section class="card">
+    <h2>Ocupación de recursos</h2>
+    <div class="tabs" id="tabRec"></div>
+    <div class="tabs" id="tabTur"></div>
+    <div class="legend"><span class="ok">Hay sala libre</span><span class="warn">Salas completas</span><span class="bad">Más docentes que salas</span></div>
+    <div class="scroll" id="grid"></div>
+  </section></div>
+  <div class="tab" id="t-conflictos"><section class="card" id="alertas"></section></div>
+  <div class="tab" id="t-config"><section class="card noprint">
+    <h2>Configuración</h2>
+    <div class="form">
+      <label>Salas de informática (cantidad)<input id="cInf" type="number" min="1" max="10"></label>
+      <label>Cocinas (cantidad)<input id="cCoc" type="number" min="1" max="10"></label>
+      </div>
+    <div style="margin-top:12px"><b style="font-size:13px">Salones</b> <small style="color:var(--mut)">(nombre y capacidad máxima de alumnos)</small>
+      <div id="cSal" style="display:grid;gap:6px;margin-top:6px;max-width:520px"></div>
+      <button id="bSal" style="margin-top:8px">+ Agregar salón</button></div>
   </section>
+  <section class="card noprint">
+    <h2>Otras acciones</h2>
+    <div class="row">
+      <button id="bEj">Cargar ejemplo</button>
+      <button id="bClr" class="danger">Vaciar todo</button>
+    </div>
+    <p class="hint">«Vaciar todo» borra todas las clases cargadas. Antes conviene usar «Guardar archivo» en la pestaña Clases.</p>
+  </section></div>
 </main>
 <div id="msg" style="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#fff;border:1px solid var(--line);box-shadow:0 4px 14px #0003;border-radius:8px;padding:0;font-size:13px;max-width:90vw;z-index:9"></div>
-<footer style="text-align:center;padding:18px;color:var(--mut);font-size:12px">Recurso de Prof. Elizabeth Izquierdo</footer>
+<footer>Recurso de Prof. Elizabeth Izquierdo</footer>
 
 <script>
 const DIAS=['Lunes','Martes','Miércoles','Jueves','Viernes'];
@@ -233,6 +260,10 @@ function render(){
     conf.docentes.forEach(x=>{h+=`<div class="alert t"><b>${x.dia}</b>: ${esc(x.a.docente)} tiene dos clases superpuestas: ${esc(nomG(x.a))} ${horaTxt(x.a)} y ${esc(nomG(x.b))} ${horaTxt(x.b)}.</div>`});
   }
   $('alertas').innerHTML=h;
+  const pill=$('estado'), vacio=!S.clases.length;
+  pill.className='pill '+(vacio?'':nC?'bad':'ok');
+  pill.textContent=vacio?'Sin datos':nC?'⚠ '+nC+' conflicto'+(nC>1?'s':''):'✔ Sin conflictos';
+  $('nConf').textContent=nC; $('nConf').className='badge'+(nC?' bad':'');
 
   $('tabRec').innerHTML=Object.entries(REC).map(([k,n])=>`<button class="${k===recVer?'on':''}" data-r="${k}">${n} (${cap(k)})</button>`).join('');
   $('tabRec').querySelectorAll('button').forEach(b=>b.onclick=()=>{recVer=b.dataset.r;render()});
@@ -308,7 +339,7 @@ function editar(id){
   editId=id;$('fTip').value=c.tipo||'clase';togTipo();$('fDoc').value=c.docente;$('fGru').value=c.grupo;$('fMat').value=c.materia;
   $('fDia').value=c.dia;$('fTur').value=c.turno;llenarHoras();$('fDes').value=c.desde;llenarCant();$('fCan').value=c.cant;
   $('fRec').value=c.rec;$('fSalon').value=c.salon;$('fAlu').value=c.alu||'';$('bAdd').textContent='Guardar cambios';$('bCan').hidden=false;$('tForm').textContent='Editar clase';
-  window.scrollTo({top:0,behavior:'smooth'});
+  showTab('clases');
 }
 let msgT=null;
 function aviso(t,ok){const m=$('msg');m.style.color=ok?'#166534':'#b91c1c';m.style.padding=t?'10px 16px':'0';m.textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>{m.textContent='';m.style.padding='0'},6000)}
@@ -423,13 +454,13 @@ function libres(){
   if(!S.salones.length)h+='<div class="cell empty" style="padding:8px">Cargue sus salones en Configuración para ver cuáles están libres.</div>';
   $('qRes').innerHTML=h+'</div>';
 }
-function colorDoc(d){
-  const n=norm(d||''); if(!n)return 'background:#f3f4f6;color:#4b5563';
-  const lista=[...new Set(S.clases.map(c=>norm(c.docente)).filter(Boolean))].sort();
-  // 12 colores bien distintos; el rojo queda reservado para los conflictos
-  const P=['#bfdbfe','#ddd6fe','#fed7aa','#a5f3fc','#f5d0fe','#fef08a','#d9f99d','#a7f3d0','#e7d3bf','#fbcfe8','#99f6e4','#cbd5e1'];
-  return `background:${P[lista.indexOf(n)%P.length]};color:#1f2937`;
-}
+// Un color por materia (24 colores); el rojo queda reservado para los conflictos
+const PAL=['#bfdbfe','#ddd6fe','#fed7aa','#a5f3fc','#f5d0fe','#fef08a','#d9f99d','#a7f3d0','#e7d3bf','#fbcfe8','#99f6e4','#cbd5e1',
+           '#93c5fd','#c4b5fd','#fdba74','#67e8f9','#f0abfc','#fde047','#bef264','#6ee7b7','#d4b896','#f9a8d4','#5eead4','#94a3b8'];
+const matsDe=cs=>[...new Set(cs.filter(c=>c.tipo!=='coord'&&norm(c.materia||'')).map(c=>norm(c.materia)))].sort();
+const colorMat=(lista,m)=>{const i=lista.indexOf(norm(m||''));return i<0?'background:#f3f4f6;color:#4b5563':`background:${PAL[i%PAL.length]};color:#1f2937`};
+const leyendaMat=(cs,lista)=>{const v={};cs.filter(c=>c.tipo!=='coord'&&norm(c.materia||'')).forEach(c=>{v[norm(c.materia)]=c.materia.trim()});
+  return lista.map(k=>`<span style="${colorMat(lista,k)}">${esc(v[k])}</span>`).join('')};
 const nomG=c=>c.tipo==='coord'?'Coordinación':c.grupo;
 const lugar=c=>[c.salon,REC[c.rec]].filter(Boolean).join(' · ');
 const celda=c=>`<b style="font-size:12px">${esc(c.materia||'—')}</b><small>${esc(c.docente)}</small>${lugar(c)?`<small>📍 ${esc(lugar(c))}</small>`:''}`;
@@ -440,6 +471,7 @@ function vistas(){
     $('vCtl').innerHTML=dias+`<label>Turno<select id="vT">${Object.entries(TURNOS).map(([k,t])=>`<option value="${k}" ${k===vTur?'selected':''}>${t.n}</option>`).join('')}</select></label>`;
     const T=TURNOS[vTur], cs=S.clases.filter(c=>c.dia===vDia&&c.turno===vTur);
     const gk=c=>c.tipo==='coord'?'Coord. '+(c.docente||'sin docente'):(c.grupo||'(sin grupo)');
+    const mats=matsDe(cs);
     const grupos=[...new Set(S.clases.filter(c=>c.turno===vTur&&c.tipo!=='coord').map(c=>c.grupo||'(sin grupo)').concat(cs.map(gk)))].sort((a,b)=>a.localeCompare(b,'es'));
     if(!grupos.length){$('vOut').innerHTML='<span class="empty">No hay clases cargadas para '+DIAS[vDia]+' en este turno.</span>'}
     else{
@@ -448,11 +480,11 @@ function vistas(){
         h+=`<tr><th class="l">${esc(g)}</th>`;
         for(let i=0;i<8;i++){
           const act=cs.filter(c=>gk(c)===g&&c.desde-1<=i&&i<c.desde-1+c.cant);
-          h+=act.length?`<td class="cell ${act.length>1?'bad':act[0].tipo==='coord'?'co':''}" style="${act.length===1&&act[0].tipo!=='coord'?colorDoc(act[0].docente)||'':''}">${act.map(celda).join('<hr style="margin:3px 0;border:0;border-top:1px solid #0002">')}</td>`:'<td class="cell empty">—</td>';
+          h+=act.length?`<td class="cell ${act.length>1?'bad':act[0].tipo==='coord'?'co':''}" style="${act.length===1&&act[0].tipo!=='coord'?colorMat(mats,act[0].materia):''}">${act.map(celda).join('<hr style="margin:3px 0;border:0;border-top:1px solid #0002">')}</td>`:'<td class="cell empty">—</td>';
         }
         h+='</tr>';
       });
-      $('vOut').innerHTML=h+'</table><div class="legend" style="margin-top:8px">'+[...new Set(cs.filter(c=>c.tipo!=='coord'&&c.docente).map(c=>c.docente.trim()))].sort((a,b)=>a.localeCompare(b,'es')).map(d=>`<span style="${colorDoc(d)}">${esc(d)}</span>`).join('')+'<span style="background:#f3f4f6;color:#4b5563">Sin docente</span><span class="co">Coordinación</span><span class="bad">Dos clases del mismo grupo a la vez</span></div>';
+      $('vOut').innerHTML=h+'</table><div class="legend" style="margin-top:8px">'+leyendaMat(cs,mats)+'<span class="co">Coordinación</span><span class="bad">Dos clases del mismo grupo a la vez</span></div>';
     }
     $('vD').onchange=e=>{vDia=Number(e.target.value);render()};$('vT').onchange=e=>{vTur=e.target.value;render()};
   }else{
@@ -466,6 +498,7 @@ function vistas(){
     const hC=cs.filter(c=>c.tipo!=='coord').reduce((t,c)=>t+c.cant,0), hK=cs.filter(c=>c.tipo==='coord').reduce((t,c)=>t+c.cant,0);
     let h=pares.length?pares.map(([a,b])=>`<div class="alert"><b>${DIAS[a.dia]}</b>: ${esc(nomG(a))} (${horaTxt(a)}) se superpone con ${esc(nomG(b))} (${horaTxt(b)}).</div>`).join(''):'<div class="good">✔ '+esc(vDoc)+' no tiene dos clases o coordinaciones en el mismo día y horario.</div>';
     h+=`<div class="row" style="margin:10px 0"><span class="ok" style="padding:6px 12px;border-radius:8px"><b>${hC}</b> h de clase</span><span class="co" style="padding:6px 12px;border-radius:8px"><b>${hK}</b> h de coordinación</span><span style="padding:6px 12px;border-radius:8px;background:#ede9fe;color:#5b21b6"><b>${hC+hK}</b> h en total por semana</span></div>`;
+    const mats=matsDe(cs);
     Object.entries(TURNOS).forEach(([k,T])=>{
       const ct=cs.filter(c=>c.turno===k); if(!ct.length)return;
       h+=`<h3 style="font-size:13px;margin:12px 0 6px">${T.n}</h3><table><tr><th>Hora</th>${DIAS.map(d=>`<th>${d}</th>`).join('')}</tr>`;
@@ -474,12 +507,13 @@ function vistas(){
         DIAS.forEach((d,di)=>{
           const act=ct.filter(c=>c.dia===di&&c.desde-1<=i&&i<c.desde-1+c.cant);
           const bad=act.length>1||act.some(c=>mal.has(c.id));
-          h+=act.length?`<td class="cell ${bad?'bad':act.every(c=>c.tipo==='coord')?'co':'ok'}">${act.map(c=>`<b style="font-size:12px">${esc(c.tipo==='coord'?'Coordinación':c.grupo)}</b><small>${esc(c.tipo==='coord'?'':c.materia)}</small>${lugar(c)?`<small>📍 ${esc(lugar(c))}</small>`:''}`).join('<hr style="margin:3px 0;border:0;border-top:1px solid #0002">')}</td>`:'<td class="cell empty">—</td>';
+          h+=act.length?`<td class="cell ${bad?'bad':act.every(c=>c.tipo==='coord')?'co':''}" style="${!bad&&act.length===1&&act[0].tipo!=='coord'?colorMat(mats,act[0].materia):''}">${act.map(c=>`<b style="font-size:12px">${esc(c.tipo==='coord'?'Coordinación':c.grupo)}</b><small>${esc(c.tipo==='coord'?'':c.materia)}</small>${lugar(c)?`<small>📍 ${esc(lugar(c))}</small>`:''}`).join('<hr style="margin:3px 0;border:0;border-top:1px solid #0002">')}</td>`:'<td class="cell empty">—</td>';
         });
         h+='</tr>';
       });
       h+='</table>';
     });
+    h+='<div class="legend" style="margin-top:8px">'+leyendaMat(cs,mats)+'<span class="co">Coordinación</span><span class="bad">Superposición</span></div>';
     $('vOut').innerHTML=h;
     $('vP').onchange=e=>{vDoc=e.target.value;render()};
   }
@@ -517,11 +551,25 @@ $('bEj').onclick=()=>{
   guardar();render();
 };
 
+/* ---------- pestañas ---------- */
+const TABS=['libres','clases','horarios','recursos','conflictos','config'];
+function showTab(t){
+  if(!TABS.includes(t))t='libres';
+  TABS.forEach(k=>$('t-'+k).classList.toggle('on',k===t));
+  $('nav').querySelectorAll('button').forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  try{localStorage.setItem(KEY+'-tab',t)}catch(e){}
+  window.scrollTo({top:0});
+}
+$('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$('estado').onclick=()=>showTab('conflictos');
+
 /* ---------- inicio ---------- */
 $('fDia').innerHTML=DIAS.map((d,i)=>`<option value="${i}">${d}</option>`).join('');
 $('fTur').innerHTML=Object.entries(TURNOS).map(([k,t])=>`<option value="${k}">${t.n}</option>`).join('');
 $('qDia').innerHTML=DIAS.map((d,i)=>`<option value="${i}">${d}</option>`).join('');
 cargar();llenarHoras();ahora();render();
+let t0='';try{t0=localStorage.getItem(KEY+'-tab')||''}catch(e){}
+showTab(t0||(S.clases.length?'libres':'clases'));
 </script>
 </body>
 </html>
