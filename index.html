@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Armahorarios</title>
+<title>Hornero</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20182%20182%22%20width%3D%2264%22%20height%3D%2264%22%20aria-hidden%3D%22true%22%3E%3Ccircle%20cx%3D%2291%22%20cy%3D%2291%22%20r%3D%2290%22%20fill%3D%22%23ffffff%22/%3E%3Cg%20transform%3D%22translate%2891%2092%29%20scale%28.265%29%20translate%28-338%20-258%29%22%3E%3Crect%20x%3D%22215%22%20y%3D%22432%22%20width%3D%22185%22%20height%3D%2226%22%20rx%3D%2213%22%20fill%3D%22%23a8612b%22/%3E%3Cpolygon%20points%3D%2272%2C88%2072%2C90%20109%2C96%20124%2C101%20142%2C117%20144%2C122%20153%2C131%20163%2C148%20172%2C173%20175%2C186%20175%2C205%20185%2C241%20191%2C253%20209%2C278%20229%2C297%20246%2C308%20267%2C319%20294%2C329%20305%2C331%20324%2C341%20333%2C348%20344%2C362%20349%2C372%20328%2C393%20295%2C420%20288%2C424%20277%2C424%20268%2C434%20256%2C428%20254%2C430%20254%2C434%20257%2C437%20333%2C437%20333%2C429%20349%2C399%20379%2C359%20385%2C347%20390%2C343%20404%2C341%20439%2C341%20448%2C343%20473%2C352%20499%2C364%20514%2C368%20561%2C405%20592%2C436%20599%2C437%20606%2C431%20604%2C424%20605%2C418%20587%2C391%20555%2C359%20552%2C352%20548%2C351%20526%2C329%20509%2C320%20500%2C312%20501%2C307%20508%2C308%20511%2C306%20512%2C297%20510%2C292%20500%2C287%20489%2C277%20472%2C267%20433%2C232%20359%2C178%20324%2C159%20299%2C149%20280%2C144%20273%2C139%20269%2C134%20262%2C119%20262%2C115%20251%2C95%20223%2C69%20212%2C63%20195%2C58%20168%2C58%20154%2C64%20139%2C75%20128%2C80%2088%2C82%2074%2C86%22%20fill%3D%22%23a8612b%22%20stroke%3D%22%23a8612b%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%22166%22%20cy%3D%2277%22%20r%3D%229%22%20fill%3D%22%23fff%22/%3E%3C/g%3E%3C/svg%3E">
 <style>
 :root{--bg:#f4f5f9;--card:#fff;--ink:#111827;--mut:#4b5563;--line:#d9dde5;--field:#8792a2;--acc:#6d28d9;--acc2:#5b21b6;--ok:#dcfce7;--okt:#14532d;--warn:#fef3c7;--warnt:#78350f;--bad:#fee2e2;--badt:#7f1d1d}
 *{box-sizing:border-box}
@@ -85,7 +86,7 @@ footer{text-align:center;padding:18px;color:var(--mut);font-size:13px}
 </head>
 <body>
 <header>
-  <div><h1>Armahorarios</h1><div class="sub">Horarios de docentes, grupos y uso de salones y espacios</div></div>
+  <div style="display:flex;align-items:center;gap:14px"><span style="display:inline-flex;flex:none"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 182 182" width="56" height="56" aria-hidden="true"><circle cx="91" cy="91" r="90" fill="#ffffff"/><g transform="translate(91 92) scale(.265) translate(-338 -258)"><rect x="215" y="432" width="185" height="26" rx="13" fill="#a8612b"/><polygon points="72,88 72,90 109,96 124,101 142,117 144,122 153,131 163,148 172,173 175,186 175,205 185,241 191,253 209,278 229,297 246,308 267,319 294,329 305,331 324,341 333,348 344,362 349,372 328,393 295,420 288,424 277,424 268,434 256,428 254,430 254,434 257,437 333,437 333,429 349,399 379,359 385,347 390,343 404,341 439,341 448,343 473,352 499,364 514,368 561,405 592,436 599,437 606,431 604,424 605,418 587,391 555,359 552,352 548,351 526,329 509,320 500,312 501,307 508,308 511,306 512,297 510,292 500,287 489,277 472,267 433,232 359,178 324,159 299,149 280,144 273,139 269,134 262,119 262,115 251,95 223,69 212,63 195,58 168,58 154,64 139,75 128,80 88,82 74,86" fill="#a8612b" stroke="#a8612b" stroke-width="3" stroke-linejoin="round"/><circle cx="166" cy="77" r="9" fill="#fff"/></g></svg></span><div><h1>Hornero</h1><div class="sub">Horarios de docentes, grupos y uso de salones y espacios</div></div></div>
   <button id="estado" class="pill" type="button" aria-live="polite">Sin datos</button>
 </header>
 <nav class="nav noprint" id="nav" role="tablist" aria-label="Secciones">
@@ -383,7 +384,7 @@ function renderRecursos(){
     DIAS.forEach((d,di)=>{
       const act=S.clases.filter(c=>norm(salonDe(c))===norm(salVer)&&c.dia===di&&solapa(intervalo(c),r));
       const n=new Set(act.map(c=>norm(c.grupo))).size,cls=n===0?'empty':n>ca?'bad':n===ca?'warn':'ok';
-      g+=`<td class="cell ${cls}">`+(n?`<b>${n}/${ca}</b>`+act.map(c=>`<small>${esc(c.grupo)} · ${esc(c.docente||'(sin docente)')}</small>`).join(''):'—')+'</td>';
+      g+=`<td class="cell ${cls}">`+(n?(ca>1?`<b>${n}/${ca}</b>`:(n>ca?`<b>${n} grupos</b>`:''))+act.map(c=>`<small>${esc(c.grupo)} · ${esc(c.docente||'(sin docente)')}</small>`).join(''):'—')+'</td>';
     });
     g+='</tr>';
   });
@@ -648,14 +649,14 @@ function vistas(conf){
 
 /* ---------- archivos ---------- */
 function descargar(nombre,txt,tipo){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:tipo}));a.download=nombre;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
-$('bExp').onclick=()=>descargar('armahorarios.json',JSON.stringify(S,null,1),'application/json');
+$('bExp').onclick=()=>descargar('hornero.json',JSON.stringify(S,null,1),'application/json');
 $('bImp').onclick=()=>$('file').click();
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.clases))throw 0;S=migrar(d);guardar();docSel='';render();aviso('✔ Archivo abierto',true)}catch(x){alert('El archivo no es válido.')}};r.readAsText(f);e.target.value=''};
 $('bCsv').onclick=()=>{
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const rows=[['Tipo','Docente','Grupo','Materia','Día','Turno','Horario','Horas','Lugar','Alumnos']].concat(
     S.clases.map(c=>{const g=grupoDe(c.grupo);return [c.tipo==='coord'?'Coordinación':'Clase',c.docente,c.grupo,c.materia,DIAS[c.dia],TURNOS[c.turno].n,horaTxt(c),c.cant,salonDe(c),g?g.alu||'':'']}));
-  descargar('armahorarios.csv','﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv');
+  descargar('hornero.csv','﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv');
 };
 $('bClr').onclick=e=>confirmar(e.target,()=>{S.clases=[];S.docentes=[];S.grupos=[];docSel='';limpiarForm();guardar();render();aviso('Se vació todo',true)},'¿Seguro? Borra todo');
 $('bEj').onclick=()=>{
