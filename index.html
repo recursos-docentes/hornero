@@ -44,6 +44,8 @@ td.l,th.l{text-align:left}
 .alert.t{border-color:#d97706;background:var(--warn);color:var(--warnt)}
 .good{border-left:4px solid #16a34a;background:var(--ok);color:var(--okt);padding:8px 12px;border-radius:6px}
 tr.conf td{background:#fff1f2}
+@keyframes fl{0%{background:#fde68a}100%{background:transparent}}
+tr.flash td{animation:fl 3s ease-out}
 .x{color:#dc2626;border:none;background:none;padding:2px 6px}
 .scroll{overflow-x:auto}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -106,7 +108,7 @@ tr.conf td{background:#fff1f2}
       <div class="row"><button class="p" id="bAdd">Agregar</button><button id="bCan" hidden>Cancelar</button></div>
     </div>
     <datalist id="dlSalon"></datalist><datalist id="dlDoc"></datalist><datalist id="dlGru"></datalist><datalist id="dlMat"></datalist>
-    <div id="msg" style="margin-top:8px;color:#b91c1c;font-size:13px"></div>
+    
   </section>
 
   <section class="card">
@@ -133,6 +135,7 @@ tr.conf td{background:#fff1f2}
     <div class="scroll" id="lista"></div>
   </section>
 </main>
+<div id="msg" style="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#fff;border:1px solid var(--line);box-shadow:0 4px 14px #0003;border-radius:8px;padding:0;font-size:13px;max-width:90vw;z-index:9"></div>
 <footer style="text-align:center;padding:18px;color:var(--mut);font-size:12px">Recurso de Prof. Elizabeth Izquierdo</footer>
 
 <script>
@@ -255,7 +258,7 @@ function render(){
     .sort((a,b)=>a.docente.localeCompare(b.docente,'es')||a.dia-b.dia||intervalo(a)[0]-intervalo(b)[0]);
   $('nCl').textContent=S.clases.length;
   $('lista').innerHTML=lista.length?'<table><tr><th class="l">Docente</th><th class="l">Grupo</th><th class="l">Materia</th><th>Recurso</th><th class="l">Salón</th><th>Día</th><th>Turno</th><th>Horario</th><th></th></tr>'+
-    lista.map(c=>`<tr class="${conf.ids.has(c.id)?'conf':''}"><td class="l">${esc(c.docente)||'<span class="empty">(sin docente)</span>'}</td><td class="l">${esc(c.grupo)}</td><td class="l">${c.tipo==='coord'?'<span class="co" style="padding:1px 6px;border-radius:5px">Coordinación</span>':''}${c.tipo==='coord'&&c.materia==='Coordinación'?'':esc(c.materia)}</td><td>${REC[c.rec]||''}</td><td class="l">${esc(c.salon)}</td><td>${DIAS[c.dia]}</td><td>${TURNOS[c.turno].n}</td><td>${horaTxt(c)} <small>(${c.cant} h)</small></td><td class="noprint"><button data-e="${c.id}">Editar</button><button class="x" data-d="${c.id}" title="Eliminar">✕</button></td></tr>`).join('')+'</table>'
+    lista.map(c=>`<tr class="${conf.ids.has(c.id)?'conf':''} ${c.id===flashId?'flash':''}"><td class="l">${esc(c.docente)||'<span class="empty">(sin docente)</span>'}</td><td class="l">${esc(c.grupo)}</td><td class="l">${c.tipo==='coord'?'<span class="co" style="padding:1px 6px;border-radius:5px">Coordinación</span>':''}${c.tipo==='coord'&&c.materia==='Coordinación'?'':esc(c.materia)}</td><td>${REC[c.rec]||''}</td><td class="l">${esc(c.salon)}</td><td>${DIAS[c.dia]}</td><td>${TURNOS[c.turno].n}</td><td>${horaTxt(c)} <small>(${c.cant} h)</small></td><td class="noprint"><button data-e="${c.id}">Editar</button><button class="x" data-d="${c.id}" title="Eliminar">✕</button></td></tr>`).join('')+'</table>'
     :'<span class="empty">Sin clases.</span>';
   $('lista').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>editar(b.dataset.e));
   $('lista').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{S.clases=S.clases.filter(c=>c.id!==b.dataset.d);guardar();render()});
@@ -292,7 +295,7 @@ function togTipo(){
 $('fTip').onchange=togTipo;
 function limpiarForm(){
   editId=null;$('fTip').value='clase';togTipo();['fDoc','fGru','fMat'].forEach(i=>$(i).value='');$('fRec').value='';$('fSalon').value='';$('fAlu').value='';
-  $('bAdd').textContent='Agregar';$('bCan').hidden=true;$('tForm').textContent='Agregar clase';$('msg').textContent='';
+  $('bAdd').textContent='Agregar';$('bCan').hidden=true;$('tForm').textContent='Agregar clase';
 }
 function editar(id){
   const c=S.clases.find(x=>x.id===id);if(!c)return;
@@ -301,14 +304,26 @@ function editar(id){
   $('fRec').value=c.rec;$('fSalon').value=c.salon;$('fAlu').value=c.alu||'';$('bAdd').textContent='Guardar cambios';$('bCan').hidden=false;$('tForm').textContent='Editar clase';
   window.scrollTo({top:0,behavior:'smooth'});
 }
+let msgT=null;
+function aviso(t,ok){const m=$('msg');m.style.color=ok?'#166534':'#b91c1c';m.style.padding=t?'10px 16px':'0';m.textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>{m.textContent='';m.style.padding='0'},6000)}
+let flashId=null;
 $('bAdd').onclick=()=>{
-  const c={id:editId||('c'+Date.now()+Math.random().toString(36).slice(2,6)),
-    docente:$('fDoc').value.trim(),grupo:$('fGru').value.trim(),materia:$('fMat').value.trim(),
-    dia:Number($('fDia').value),turno:$('fTur').value,desde:Number($('fDes').value),cant:Number($('fCan').value),rec:$('fRec').value,salon:$('fSalon').value.trim(),alu:Number($('fAlu').value)||0,tipo:$('fTip').value};
-  if(c.tipo==='coord'){c.rec='';c.salon='';c.alu=0;c.grupo='';if(!c.materia)c.materia='Coordinación'}
-  if(editId)S.clases=S.clases.map(x=>x.id===editId?c:x);else S.clases.push(c);
-  turnoVer=c.turno;
-  limpiarForm();guardar();render();
+  try{
+    const c={id:editId||('c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)),
+      docente:$('fDoc').value.trim(),grupo:$('fGru').value.trim(),materia:$('fMat').value.trim(),
+      dia:Number($('fDia').value),turno:$('fTur').value,desde:Number($('fDes').value),cant:Number($('fCan').value),
+      rec:$('fRec').value,salon:$('fSalon').value.trim(),alu:Number($('fAlu').value)||0,tipo:$('fTip').value};
+    if(c.tipo==='coord'){c.rec='';c.salon='';c.alu=0;c.grupo='';if(!c.materia)c.materia='Coordinación'}
+    const edit=!!editId;
+    if(edit){
+      if(!S.clases.some(x=>x.id===editId))throw new Error('No se encontró la clase que se estaba editando.');
+      S.clases=S.clases.map(x=>x.id===editId?c:x);
+    }else S.clases.push(c);
+    turnoVer=c.turno;flashId=c.id;
+    limpiarForm();guardar();render();
+    aviso('✔ '+(edit?'Cambios guardados':'Clase agregada')+': '+(c.docente||'(sin docente)')+' — '+DIAS[c.dia]+' '+horaTxt(c)+(c.rec?' · '+REC[c.rec]:'')+'. Se resalta en la lista.',true);
+    const row=document.querySelector('tr.flash');if(row)row.scrollIntoView({behavior:'smooth',block:'center'});
+  }catch(e){aviso('No se pudo guardar: '+(e&&e.message||e),false)}
 };
 $('bCan').onclick=limpiarForm;
 $('fTur').onchange=llenarHoras;$('fDes').onchange=llenarCant;
