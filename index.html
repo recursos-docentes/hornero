@@ -423,6 +423,13 @@ function libres(){
   if(!S.salones.length)h+='<div class="cell empty" style="padding:8px">Cargue sus salones en Configuración para ver cuáles están libres.</div>';
   $('qRes').innerHTML=h+'</div>';
 }
+function colorDoc(d){
+  const n=norm(d||''); if(!n)return 'background:#f3f4f6;color:#4b5563';
+  const lista=[...new Set(S.clases.map(c=>norm(c.docente)).filter(Boolean))].sort();
+  // 12 colores bien distintos; el rojo queda reservado para los conflictos
+  const P=['#bfdbfe','#ddd6fe','#fed7aa','#a5f3fc','#f5d0fe','#fef08a','#d9f99d','#a7f3d0','#e7d3bf','#fbcfe8','#99f6e4','#cbd5e1'];
+  return `background:${P[lista.indexOf(n)%P.length]};color:#1f2937`;
+}
 const nomG=c=>c.tipo==='coord'?'Coordinación':c.grupo;
 const lugar=c=>[c.salon,REC[c.rec]].filter(Boolean).join(' · ');
 const celda=c=>`<b style="font-size:12px">${esc(c.materia||'—')}</b><small>${esc(c.docente)}</small>${lugar(c)?`<small>📍 ${esc(lugar(c))}</small>`:''}`;
@@ -433,7 +440,7 @@ function vistas(){
     $('vCtl').innerHTML=dias+`<label>Turno<select id="vT">${Object.entries(TURNOS).map(([k,t])=>`<option value="${k}" ${k===vTur?'selected':''}>${t.n}</option>`).join('')}</select></label>`;
     const T=TURNOS[vTur], cs=S.clases.filter(c=>c.dia===vDia&&c.turno===vTur);
     const gk=c=>c.tipo==='coord'?'Coord. '+(c.docente||'sin docente'):(c.grupo||'(sin grupo)');
-    const grupos=[...new Set(cs.map(gk))].sort((a,b)=>a.localeCompare(b,'es'));
+    const grupos=[...new Set(S.clases.filter(c=>c.turno===vTur&&c.tipo!=='coord').map(c=>c.grupo||'(sin grupo)').concat(cs.map(gk)))].sort((a,b)=>a.localeCompare(b,'es'));
     if(!grupos.length){$('vOut').innerHTML='<span class="empty">No hay clases cargadas para '+DIAS[vDia]+' en este turno.</span>'}
     else{
       let h='<table><tr><th>Grupo</th>'+T.h.map((x,i)=>`<th>${i+1}ª<br><small>${x}</small></th>`).join('')+'</tr>';
@@ -441,11 +448,11 @@ function vistas(){
         h+=`<tr><th class="l">${esc(g)}</th>`;
         for(let i=0;i<8;i++){
           const act=cs.filter(c=>gk(c)===g&&c.desde-1<=i&&i<c.desde-1+c.cant);
-          h+=act.length?`<td class="cell ${act.length>1?'bad':act[0].tipo==='coord'?'co':'ok'}">${act.map(celda).join('<hr style="margin:3px 0;border:0;border-top:1px solid #0002">')}</td>`:'<td class="cell empty">—</td>';
+          h+=act.length?`<td class="cell ${act.length>1?'bad':act[0].tipo==='coord'?'co':''}" style="${act.length===1&&act[0].tipo!=='coord'?colorDoc(act[0].docente)||'':''}">${act.map(celda).join('<hr style="margin:3px 0;border:0;border-top:1px solid #0002">')}</td>`:'<td class="cell empty">—</td>';
         }
         h+='</tr>';
       });
-      $('vOut').innerHTML=h+'</table><div class="legend" style="margin-top:8px"><span class="ok">Clase</span><span class="co">Coordinación</span><span class="bad">Dos clases del mismo grupo a la vez</span></div>';
+      $('vOut').innerHTML=h+'</table><div class="legend" style="margin-top:8px">'+[...new Set(cs.filter(c=>c.tipo!=='coord'&&c.docente).map(c=>c.docente.trim()))].sort((a,b)=>a.localeCompare(b,'es')).map(d=>`<span style="${colorDoc(d)}">${esc(d)}</span>`).join('')+'<span style="background:#f3f4f6;color:#4b5563">Sin docente</span><span class="co">Coordinación</span><span class="bad">Dos clases del mismo grupo a la vez</span></div>';
     }
     $('vD').onchange=e=>{vDia=Number(e.target.value);render()};$('vT').onchange=e=>{vTur=e.target.value;render()};
   }else{
