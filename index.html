@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controlador de horarios</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1f2937;--mut:#6b7280;--line:#e5e7eb;--acc:#7c3aed;--ok:#dcfce7;--okt:#166534;--warn:#fef3c7;--warnt:#92400e;--bad:#fee2e2;--badt:#991b1b}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--acc);color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h1{font-size:18px;margin:0}
+header .sub{font-size:12px;opacity:.85}
+main{max-width:1250px;margin:0 auto;padding:16px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.card h2{font-size:15px;margin:0 0 10px}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 11px;cursor:pointer}
+button:hover{background:#f3f4f6}
+button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+button.p:hover{background:#6d28d9}
+header button{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)}
+header button:hover{background:rgba(255,255,255,.28)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end}
+label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px}
+input,select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:7px;color:var(--ink);background:#fff}
+label.chk{flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:13px;padding-bottom:6px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:5px 7px;text-align:center;vertical-align:top}
+th{background:#f9fafb;font-size:12px}
+td.l,th.l{text-align:left}
+.cell{font-size:12px;min-width:92px}
+.cell b{font-size:14px;display:block}
+.cell small{display:block;color:inherit;opacity:.85;line-height:1.25}
+.ok{background:var(--ok);color:var(--okt)}
+.warn{background:var(--warn);color:var(--warnt)}
+.co{background:#e0e7ff;color:#3730a3}
+.bad{background:var(--bad);color:var(--badt);font-weight:600}
+.empty{color:#9ca3af}
+.legend{display:flex;gap:12px;font-size:12px;margin:0 0 8px;flex-wrap:wrap}
+.legend span{padding:2px 8px;border-radius:5px}
+.alert{border-left:4px solid #dc2626;background:var(--bad);color:var(--badt);padding:8px 12px;border-radius:6px;margin:4px 0;font-size:13px}
+.alert.t{border-color:#d97706;background:var(--warn);color:var(--warnt)}
+.good{border-left:4px solid #16a34a;background:var(--ok);color:var(--okt);padding:8px 12px;border-radius:6px}
+tr.conf td{background:#fff1f2}
+.x{color:#dc2626;border:none;background:none;padding:2px 6px}
+.scroll{overflow-x:auto}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+@media print{header button,.form,.noprint{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Controlador de horarios</h1><div class="sub">Control de docentes, salas de informática, cocina y salones</div></div>
+  <div class="row noprint">
+    <button id="bEj">Cargar ejemplo</button>
+    <button id="bExp">Guardar archivo</button>
+    <button id="bImp">Abrir archivo</button>
+    <button id="bXls">Importar Excel de horarios</button>
+    <input type="file" id="fileX" accept=".xlsx,.xls" hidden>
+    <button id="bCsv">Exportar CSV</button>
+    <button id="bClr">Vaciar todo</button>
+    <input type="file" id="file" accept=".json" hidden>
+  </div>
+</header>
+<main>
+  <section class="card" id="libres">
+    <h2>¿Qué está libre? <small style="font-weight:400;color:var(--mut)">(consulta por día y hora)</small></h2>
+    <div class="row noprint" style="margin-bottom:10px">
+      <label>Día<select id="qDia"></select></label>
+      <label>Hora<input type="time" id="qHora"></label>
+      <label>Alumnos del grupo (opcional)<input id="qAlu" type="number" min="0" style="width:90px" placeholder="ej. 28"></label>
+      <button id="qAhora">Ahora</button>
+    </div>
+    <div id="qRes"></div>
+  </section>
+
+  <section class="card" id="alertas"></section>
+
+  <section class="card noprint">
+    <h2>Configuración</h2>
+    <div class="form">
+      <label>Salas de informática (cantidad)<input id="cInf" type="number" min="1" max="10"></label>
+      <label>Cocinas (cantidad)<input id="cCoc" type="number" min="1" max="10"></label>
+      </div>
+    <div style="margin-top:12px"><b style="font-size:13px">Salones</b> <small style="color:var(--mut)">(nombre y capacidad máxima de alumnos)</small>
+      <div id="cSal" style="display:grid;gap:6px;margin-top:6px;max-width:520px"></div>
+      <button id="bSal" style="margin-top:8px">+ Agregar salón</button></div>
+  </section>
+
+  <section class="card noprint">
+    <h2 id="tForm">Agregar clase</h2>
+    <div class="form">
+      <label>Tipo<select id="fTip"><option value="clase">Clase</option><option value="coord">Coordinación</option></select></label>
+      <label>Docente<input id="fDoc" list="dlDoc" placeholder="Nombre"></label>
+      <label>Grupo<input id="fGru" list="dlGru" placeholder="ej. 2ºMA"></label>
+      <label>Materia<input id="fMat" list="dlMat" placeholder="ej. Programación"></label>
+      <label>Día<select id="fDia"></select></label>
+      <label>Turno<select id="fTur"></select></label>
+      <label>Desde la hora<select id="fDes"></select></label>
+      <label>Cantidad de horas<select id="fCan"></select></label>
+      <label>Usa recurso<select id="fRec"><option value="">Ninguno</option><option value="inf">Sala de informática</option><option value="coc">Cocina</option></select></label>
+      <label>Alumnos<input id="fAlu" type="number" min="0" max="200" placeholder="(opcional)"></label>
+      <label>Salón<input id="fSalon" list="dlSalon" placeholder="(opcional)"></label>
+      <div class="row"><button class="p" id="bAdd">Agregar</button><button id="bCan" hidden>Cancelar</button></div>
+    </div>
+    <datalist id="dlSalon"></datalist><datalist id="dlDoc"></datalist><datalist id="dlGru"></datalist><datalist id="dlMat"></datalist>
+    <div id="msg" style="margin-top:8px;color:#b91c1c;font-size:13px"></div>
+  </section>
+
+  <section class="card">
+    <h2>Ocupación de recursos</h2>
+    <div class="tabs" id="tabRec"></div>
+    <div class="tabs" id="tabTur"></div>
+    <div class="legend"><span class="ok">Hay sala libre</span><span class="warn">Salas completas</span><span class="bad">Más docentes que salas</span></div>
+    <div class="scroll" id="grid"></div>
+  </section>
+
+  <section class="card">
+    <h2>Vistas de horarios</h2>
+    <div class="tabs" id="tabVis"><button data-v="dia">Por día (todos los grupos)</button><button data-v="doc">Por docente</button></div>
+    <div class="row noprint" id="vCtl" style="margin-bottom:10px"></div>
+    <div class="scroll" id="vOut"></div>
+  </section>
+
+  <section class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <h2 style="margin:0">Clases cargadas (<span id="nCl">0</span>)</h2>
+      <label style="flex-direction:row;align-items:center;gap:6px">Filtrar docente
+        <select id="fFil"><option value="">Todos</option></select></label>
+    </div>
+    <div class="scroll" id="lista"></div>
+  </section>
+</main>
+<footer style="text-align:center;padding:18px;color:var(--mut);font-size:12px">Recurso de Prof. Elizabeth Izquierdo</footer>
+
+<script>
+const DIAS=['Lunes','Martes','Miércoles','Jueves','Viernes'];
+const TURNOS={
+  mat:{n:'Matutino',h:['07:15-08:00','08:00-08:45','08:50-09:35','09:35-10:20','10:30-11:15','11:15-12:00','12:05-12:50','12:55-13:40']},
+  vesp:{n:'Vespertino',h:['12:55-13:40','13:40-14:25','14:30-15:15','15:15-16:00','16:10-16:55','16:55-17:40','17:45-18:30','18:30-19:15']},
+  noct:{n:'Vespertino-Nocturno',h:['16:10-16:55','16:55-17:40','17:45-18:30','18:30-19:15','19:20-20:05','20:05-20:50','20:50-21:35','21:35-22:20']}
+};
+const KEY='controlador-horarios-v1';
+let visVer='dia',vDia=0,vTur='mat',vDoc='';
+let S={inf:2,coc:1,salones:[],clases:[]}, editId=null, turnoVer='mat', recVer='inf';
+const REC={inf:'Sala de informática',coc:'Cocina'};
+const cap=k=>S[k]||1;
+const capSalon=n=>{const x=S.salones.find(y=>norm(y.n)===norm(n||''));return x?x.cap:0};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mins=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
+const rango=h=>{const [a,b]=h.split('-').map(s=>mins(s.trim()));return [a,b]};
+const norm=s=>s.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ');
+
+function intervalo(c){
+  const hs=TURNOS[c.turno].h, a=c.desde-1, b=Math.min(a+c.cant-1,7);
+  return [rango(hs[a])[0], rango(hs[b])[1]];
+}
+const solapa=(x,y)=>x[0]<y[1]&&y[0]<x[1];
+const horaTxt=c=>{const [a,b]=intervalo(c);const f=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');return f(a)+'-'+f(b)};
+
+function migrar(d){
+  const o={inf:d.inf||d.salas||2,coc:d.coc||1,salones:(d.salones||[]).map(x=>typeof x==='string'?{n:x,cap:0}:x),clases:d.clases};
+  o.clases.forEach(c=>{if(!c.tipo)c.tipo='clase';if(c.rec===undefined)c.rec=c.sala?'inf':'';if(c.salon===undefined)c.salon='';delete c.sala});
+  return o;
+}
+function guardar(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function cargar(){try{const j=localStorage.getItem(KEY);if(j){const d=JSON.parse(j);if(d&&Array.isArray(d.clases))S=migrar(d)}}catch(e){}}
+
+/* ---------- análisis ---------- */
+function analizar(){
+  const conf={salas:[],salones:[],docentes:[],cupo:S.clases.filter(c=>c.salon&&c.alu&&capSalon(c.salon)&&c.alu>capSalon(c.salon)),ids:new Set()};
+  conf.cupo.forEach(c=>conf.ids.add(c.id));
+  DIAS.forEach((d,di)=>{
+    const cs=S.clases.filter(c=>c.dia===di);
+    Object.keys(REC).forEach(k=>{
+      const sala=cs.filter(c=>c.rec===k);
+      const puntos=[...new Set(sala.map(c=>intervalo(c)[0]))].sort((a,b)=>a-b);
+      let ultimo=null;
+      puntos.forEach(p=>{
+        const act=sala.filter(c=>{const [a,b]=intervalo(c);return a<=p&&p<b});
+        if(act.length>cap(k)){
+          const key=act.map(c=>c.id).sort().join();
+          if(key===ultimo)return; ultimo=key;
+          act.forEach(c=>conf.ids.add(c.id));
+          conf.salas.push({dia:d,k,ini:Math.max(...act.map(c=>intervalo(c)[0])),fin:Math.min(...act.map(c=>intervalo(c)[1])),act});
+        }
+      });
+    });
+    // Mismo salón ocupado por dos clases
+    for(let i=0;i<cs.length;i++)for(let j=i+1;j<cs.length;j++){
+      const a=cs[i],b=cs[j];
+      if(a.salon&&norm(a.salon)===norm(b.salon)&&solapa(intervalo(a),intervalo(b))){
+        conf.salones.push({dia:d,a,b});conf.ids.add(a.id);conf.ids.add(b.id);
+      }
+    }
+    // Docente en dos lugares a la vez
+    for(let i=0;i<cs.length;i++)for(let j=i+1;j<cs.length;j++){
+      const a=cs[i],b=cs[j];
+      if(norm(a.docente)&&norm(a.docente)===norm(b.docente)&&solapa(intervalo(a),intervalo(b))){
+        conf.docentes.push({dia:d,a,b});conf.ids.add(a.id);conf.ids.add(b.id);
+      }
+    }
+  });
+  return conf;
+}
+const fm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+
+/* ---------- render ---------- */
+function render(){
+  const conf=analizar();
+  // alertas
+  let h='';
+  const nC=conf.salas.length+conf.salones.length+conf.docentes.length+conf.cupo.length;
+  if(!S.clases.length) h='<div class="good" style="background:#eef2ff;border-color:#6366f1;color:#3730a3">Aún no hay clases cargadas. Agregue clases abajo o use «Cargar ejemplo».</div>';
+  else if(!nC) h='<div class="good">✔ Sin conflictos: ningún recurso ni salón se usa de más y ningún docente está en dos lugares a la vez.</div>';
+  else{
+    h='<h2>Conflictos detectados ('+nC+')</h2>';
+    conf.salas.forEach(x=>{h+=`<div class="alert"><b>${x.dia} ${fm(x.ini)}–${fm(x.fin)} · ${REC[x.k]}</b>: ${x.act.length} clases y solo hay ${cap(x.k)}. → `+x.act.map(c=>`${esc(c.docente)} (${esc(c.grupo)}, ${esc(c.materia)}, ${TURNOS[c.turno].n})`).join(' · ')+'</div>'});
+    conf.salones.forEach(x=>{h+=`<div class="alert"><b>${x.dia} · ${esc(x.a.salon)}</b>: ocupado a la vez por ${esc(x.a.docente)} (${esc(x.a.grupo)}, ${horaTxt(x.a)}) y ${esc(x.b.docente)} (${esc(x.b.grupo)}, ${horaTxt(x.b)}).</div>`});
+    conf.cupo.forEach(c=>{h+=`<div class="alert t"><b>${DIAS[c.dia]}</b>: ${esc(c.grupo)} (${c.alu} alumnos, ${esc(c.docente)}) está en ${esc(c.salon)}, con capacidad para ${capSalon(c.salon)}.</div>`});
+    conf.docentes.forEach(x=>{h+=`<div class="alert t"><b>${x.dia}</b>: ${esc(x.a.docente)} tiene dos clases superpuestas: ${esc(nomG(x.a))} ${horaTxt(x.a)} y ${esc(nomG(x.b))} ${horaTxt(x.b)}.</div>`});
+  }
+  $('alertas').innerHTML=h;
+
+  $('tabRec').innerHTML=Object.entries(REC).map(([k,n])=>`<button class="${k===recVer?'on':''}" data-r="${k}">${n} (${cap(k)})</button>`).join('');
+  $('tabRec').querySelectorAll('button').forEach(b=>b.onclick=()=>{recVer=b.dataset.r;render()});
+  // pestañas de turno
+  $('tabTur').innerHTML=Object.entries(TURNOS).map(([k,t])=>`<button class="${k===turnoVer?'on':''}" data-t="${k}">${t.n}</button>`).join('');
+  $('tabTur').querySelectorAll('button').forEach(b=>b.onclick=()=>{turnoVer=b.dataset.t;render()});
+
+  // grilla
+  const T=TURNOS[turnoVer];
+  let g='<table><tr><th>Hora</th>'+DIAS.map(d=>`<th>${d}</th>`).join('')+'</tr>';
+  T.h.forEach((hh,i)=>{
+    g+=`<tr><th class="l">${i+1}ª<br><small>${hh}</small></th>`;
+    const r=rango(hh);
+    DIAS.forEach((d,di)=>{
+      const act=S.clases.filter(c=>c.rec===recVer&&c.dia===di&&solapa(intervalo(c),r));
+      const n=act.length;
+      const cls=n===0?'empty':n>cap(recVer)?'bad':n===cap(recVer)?'warn':'ok';
+      g+=`<td class="cell ${cls}">`+(n?`<b>${n}/${cap(recVer)}</b>`+act.map(c=>`<small>${esc(c.docente)} · ${esc(c.grupo)}</small>`).join(''):'—')+'</td>';
+    });
+    g+='</tr>';
+  });
+  $('grid').innerHTML=g+'</table>';
+
+  // lista
+  const docs=[...new Set(S.clases.map(c=>c.docente.trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+  const fil=$('fFil').value;
+  $('fFil').innerHTML='<option value="">Todos</option>'+docs.map(d=>`<option ${d===fil?'selected':''}>${esc(d)}</option>`).join('');
+  const lista=S.clases.filter(c=>!fil||c.docente.trim()===fil)
+    .sort((a,b)=>a.docente.localeCompare(b.docente,'es')||a.dia-b.dia||intervalo(a)[0]-intervalo(b)[0]);
+  $('nCl').textContent=S.clases.length;
+  $('lista').innerHTML=lista.length?'<table><tr><th class="l">Docente</th><th class="l">Grupo</th><th class="l">Materia</th><th>Recurso</th><th class="l">Salón</th><th>Día</th><th>Turno</th><th>Horario</th><th></th></tr>'+
+    lista.map(c=>`<tr class="${conf.ids.has(c.id)?'conf':''}"><td class="l">${esc(c.docente)||'<span class="empty">(sin docente)</span>'}</td><td class="l">${esc(c.grupo)}</td><td class="l">${c.tipo==='coord'?'<span class="co" style="padding:1px 6px;border-radius:5px">Coordinación</span>':''}${c.tipo==='coord'&&c.materia==='Coordinación'?'':esc(c.materia)}</td><td>${REC[c.rec]||''}</td><td class="l">${esc(c.salon)}</td><td>${DIAS[c.dia]}</td><td>${TURNOS[c.turno].n}</td><td>${horaTxt(c)} <small>(${c.cant} h)</small></td><td class="noprint"><button data-e="${c.id}">Editar</button><button class="x" data-d="${c.id}" title="Eliminar">✕</button></td></tr>`).join('')+'</table>'
+    :'<span class="empty">Sin clases.</span>';
+  $('lista').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>editar(b.dataset.e));
+  $('lista').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{S.clases=S.clases.filter(c=>c.id!==b.dataset.d);guardar();render()});
+
+  // sugerencias
+  const uniq=k=>[...new Set(S.clases.map(c=>c[k]).filter(Boolean))];
+  $('dlDoc').innerHTML=docs.map(d=>`<option value="${esc(d)}">`).join('');
+  $('dlGru').innerHTML=uniq('grupo').map(d=>`<option value="${esc(d)}">`).join('');
+  $('dlMat').innerHTML=uniq('materia').map(d=>`<option value="${esc(d)}">`).join('');
+  $('cInf').value=S.inf;$('cCoc').value=S.coc;
+  if(!$('cSal').contains(document.activeElement))dibujarSalones();
+  $('dlSalon').innerHTML=S.salones.map(d=>`<option value="${esc(d.n)}">`).join('');
+  libres();vistas();
+}
+
+/* ---------- formulario ---------- */
+function llenarHoras(){
+  const t=TURNOS[$('fTur').value];
+  const act=$('fDes').value;
+  $('fDes').innerHTML=t.h.map((x,i)=>`<option value="${i+1}">${i+1}ª (${x})</option>`).join('');
+  if(act)$('fDes').value=act;
+  llenarCant();
+}
+function llenarCant(){
+  const max=9-Number($('fDes').value||1), act=$('fCan').value||1;
+  $('fCan').innerHTML=Array.from({length:max},(_,i)=>`<option>${i+1}</option>`).join('');
+  $('fCan').value=Math.min(act,max);
+}
+function togTipo(){
+  const co=$('fTip').value==='coord';
+  ['fRec','fSalon','fAlu','fGru'].forEach(i=>{$(i).disabled=co;if(co)$(i).value=''});
+  $('fMat').placeholder=co?'(opcional) ej. Coordinación':'';
+}
+$('fTip').onchange=togTipo;
+function limpiarForm(){
+  editId=null;$('fTip').value='clase';togTipo();['fDoc','fGru','fMat'].forEach(i=>$(i).value='');$('fRec').value='';$('fSalon').value='';$('fAlu').value='';
+  $('bAdd').textContent='Agregar';$('bCan').hidden=true;$('tForm').textContent='Agregar clase';$('msg').textContent='';
+}
+function editar(id){
+  const c=S.clases.find(x=>x.id===id);if(!c)return;
+  editId=id;$('fTip').value=c.tipo||'clase';togTipo();$('fDoc').value=c.docente;$('fGru').value=c.grupo;$('fMat').value=c.materia;
+  $('fDia').value=c.dia;$('fTur').value=c.turno;llenarHoras();$('fDes').value=c.desde;llenarCant();$('fCan').value=c.cant;
+  $('fRec').value=c.rec;$('fSalon').value=c.salon;$('fAlu').value=c.alu||'';$('bAdd').textContent='Guardar cambios';$('bCan').hidden=false;$('tForm').textContent='Editar clase';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$('bAdd').onclick=()=>{
+  const c={id:editId||('c'+Date.now()+Math.random().toString(36).slice(2,6)),
+    docente:$('fDoc').value.trim(),grupo:$('fGru').value.trim(),materia:$('fMat').value.trim(),
+    dia:Number($('fDia').value),turno:$('fTur').value,desde:Number($('fDes').value),cant:Number($('fCan').value),rec:$('fRec').value,salon:$('fSalon').value.trim(),alu:Number($('fAlu').value)||0,tipo:$('fTip').value};
+  if(c.tipo==='coord'){c.rec='';c.salon='';c.alu=0;c.grupo='';if(!c.materia)c.materia='Coordinación'}
+  if(editId)S.clases=S.clases.map(x=>x.id===editId?c:x);else S.clases.push(c);
+  turnoVer=c.turno;
+  limpiarForm();guardar();render();
+};
+$('bCan').onclick=limpiarForm;
+$('fTur').onchange=llenarHoras;$('fDes').onchange=llenarCant;
+$('fFil').onchange=render;
+$('cInf').onchange=()=>{S.inf=Math.max(1,Number($('cInf').value)||1);guardar();render()};
+$('cCoc').onchange=()=>{S.coc=Math.max(1,Number($('cCoc').value)||1);guardar();render()};
+function dibujarSalones(){
+  $('cSal').innerHTML=S.salones.map((x,i)=>`<div class="row"><input data-i="${i}" data-f="n" value="${esc(x.n)}" placeholder="Nombre" style="flex:1"><input data-i="${i}" data-f="cap" type="number" min="0" value="${x.cap||''}" placeholder="Capacidad" style="width:110px"><button class="x" data-q="${i}" title="Quitar">✕</button></div>`).join('')||'<span class="empty">Sin salones cargados.</span>';
+  $('cSal').querySelectorAll('input').forEach(inp=>inp.oninput=()=>{const x=S.salones[inp.dataset.i];x[inp.dataset.f]=inp.dataset.f==='cap'?Number(inp.value)||0:inp.value;guardar();libres();$('dlSalon').innerHTML=S.salones.map(d=>`<option value="${esc(d.n)}">`).join('')});
+  $('cSal').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{S.salones.splice(b.dataset.q,1);guardar();render()});
+}
+$('bSal').onclick=()=>{S.salones.push({n:'',cap:0});guardar();dibujarSalones();const f=$('cSal').querySelectorAll('input[data-f=n]');f[f.length-1].focus()};
+
+/* ---------- importar Excel de horarios ---------- */
+function cargarXLSX(){
+  return new Promise((ok,no)=>{
+    if(window.XLSX)return ok();
+    const sc=document.createElement('script');
+    sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    sc.onload=ok;sc.onerror=()=>no(new Error('No se pudo cargar el lector de Excel (se necesita conexión a internet).'));
+    document.head.appendChild(sc);
+  });
+}
+function leerExcel(wb){
+  const out=[];
+  wb.SheetNames.forEach(nom=>{
+    const N=norm(nom), turno=N.includes('noct')?'noct':N.includes('vesp')?'vesp':N.includes('matut')?'mat':null;
+    if(!turno)return;
+    const ws=wb.Sheets[nom]; if(!ws['!ref'])return;
+    const R=XLSX.utils.decode_range(ws['!ref']), merges=ws['!merges']||[];
+    const val=(r,c)=>{const x=ws[XLSX.utils.encode_cell({r,c})];return x&&x.v!=null?String(x.v).trim():''};
+    let dia=-1;
+    for(let r=R.s.r;r<=R.e.r;r++){
+      const a=norm(val(r,0)), di=DIAS.findIndex(d=>norm(d)===a);
+      if(di>=0){dia=di;continue}
+      if(dia<0||a==='tipo de curso')continue;
+      let grupo=val(r,3); const ori=val(r,4);
+      if(!grupo&&!ori)continue;
+      if(!/[A-Za-zÁ-ú]/.test(grupo.replace(/[º°]/g,''))) grupo=(grupo+' '+ori).trim();
+      for(let c=5;c<=12;c++){
+        const m=val(r,c); if(!m)continue;
+        const mg=merges.find(x=>x.s.r===r&&x.s.c===c);
+        const cant=mg?Math.min(mg.e.c-c+1,13-c):1;
+        out.push({id:'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),docente:'',grupo,materia:m.replace(/\s+/g,' '),dia,turno,desde:c-4,cant,rec:'',salon:'',alu:0});
+      }
+    }
+  });
+  return out;
+}
+$('bXls').onclick=()=>$('fileX').click();
+$('fileX').onchange=async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f)return;
+  try{
+    await cargarXLSX();
+    const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
+    const nuevas=leerExcel(wb);
+    if(!nuevas.length){alert('No se encontraron clases en el Excel.');return}
+    if(S.clases.length&&confirm('Ya hay clases cargadas.\n\nAceptar = reemplazarlas por las del Excel\nCancelar = agregar las del Excel a las actuales'))S.clases=[];
+    S.clases=S.clases.concat(nuevas);guardar();render();
+    alert('Se importaron '+nuevas.length+' clases. Ahora asigne docente, recurso y salón a cada una con «Editar».');
+  }catch(err){alert(err.message||'No se pudo leer el archivo.')}
+};
+
+/* ---------- consulta de libres ---------- */
+function libres(){
+  const di=Number($('qDia').value), t=$('qHora').value?mins($('qHora').value):null;
+  if(t===null){$('qRes').innerHTML='<span class="empty">Elija una hora.</span>';return}
+  const act=S.clases.filter(c=>c.dia===di&&(([a,b])=>a<=t&&t<b)(intervalo(c)));
+  const quien=c=>`${esc(c.docente)} · ${esc(c.grupo)}`;
+  let h='<div class="grid3" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px">';
+  Object.entries(REC).forEach(([k,n])=>{
+    const o=act.filter(c=>c.rec===k), libre=cap(k)-o.length;
+    h+=`<div class="cell ${libre>0?'ok':libre===0?'warn':'bad'}" style="padding:8px;border-radius:8px"><b>${n}</b>${libre>0?libre+' libre(s) de '+cap(k):libre===0?'Ocupada':'Sobreocupada'}${o.map(c=>`<small>${quien(c)}</small>`).join('')}</div>`;
+  });
+  const nAlu=Number($('qAlu').value)||0;
+  S.salones.filter(x=>x.n).forEach(sn=>{
+    const o=act.filter(c=>c.salon&&norm(c.salon)===norm(sn.n));
+    const cabe=!nAlu||!sn.cap||sn.cap>=nAlu;
+    const cls=o.length?'warn':cabe?'ok':'bad';
+    const est=o.length?'Ocupado':nAlu&&!cabe?'Libre, pero no entran '+nAlu:(nAlu&&sn.cap?'Libre, entran '+nAlu:'Libre');
+    h+=`<div class="cell ${cls}" style="padding:8px;border-radius:8px"><b>${esc(sn.n)}</b><small>Capacidad: ${sn.cap||'sin dato'}</small>${est}${o.map(c=>`<small>${quien(c)}</small>`).join('')}</div>`;
+  });
+  if(!S.salones.length)h+='<div class="cell empty" style="padding:8px">Cargue sus salones en Configuración para ver cuáles están libres.</div>';
+  $('qRes').innerHTML=h+'</div>';
+}
+const nomG=c=>c.tipo==='coord'?'Coordinación':c.grupo;
+const lugar=c=>[c.salon,REC[c.rec]].filter(Boolean).join(' · ');
+const celda=c=>`<b style="font-size:12px">${esc(c.materia||'—')}</b><small>${esc(c.docente)}</small>${lugar(c)?`<small>📍 ${esc(lugar(c))}</small>`:''}`;
+function vistas(){
+  $('tabVis').querySelectorAll('button').forEach(b=>{b.className=b.dataset.v===visVer?'on':'';b.onclick=()=>{visVer=b.dataset.v;render()}});
+  const dias=`<label>Día<select id="vD">${DIAS.map((d,i)=>`<option value="${i}" ${i===vDia?'selected':''}>${d}</option>`).join('')}</select></label>`;
+  if(visVer==='dia'){
+    $('vCtl').innerHTML=dias+`<label>Turno<select id="vT">${Object.entries(TURNOS).map(([k,t])=>`<option value="${k}" ${k===vTur?'selected':''}>${t.n}</option>`).join('')}</select></label>`;
+    const T=TURNOS[vTur], cs=S.clases.filter(c=>c.dia===vDia&&c.turno===vTur);
+    const gk=c=>c.tipo==='coord'?'Coord. '+(c.docente||'sin docente'):(c.grupo||'(sin grupo)');
+    const grupos=[...new Set(cs.map(gk))].sort((a,b)=>a.localeCompare(b,'es'));
+    if(!grupos.length){$('vOut').innerHTML='<span class="empty">No hay clases cargadas para '+DIAS[vDia]+' en este turno.</span>'}
+    else{
+      let h='<table><tr><th>Grupo</th>'+T.h.map((x,i)=>`<th>${i+1}ª<br><small>${x}</small></th>`).join('')+'</tr>';
+      grupos.forEach(g=>{
+        h+=`<tr><th class="l">${esc(g)}</th>`;
+        for(let i=0;i<8;i++){
+          const act=cs.filter(c=>gk(c)===g&&c.desde-1<=i&&i<c.desde-1+c.cant);
+          h+=act.length?`<td class="cell ${act.length>1?'bad':act[0].tipo==='coord'?'co':'ok'}">${act.map(celda).join('<hr style="margin:3px 0;border:0;border-top:1px solid #0002">')}</td>`:'<td class="cell empty">—</td>';
+        }
+        h+='</tr>';
+      });
+      $('vOut').innerHTML=h+'</table><div class="legend" style="margin-top:8px"><span class="ok">Clase</span><span class="co">Coordinación</span><span class="bad">Dos clases del mismo grupo a la vez</span></div>';
+    }
+    $('vD').onchange=e=>{vDia=Number(e.target.value);render()};$('vT').onchange=e=>{vTur=e.target.value;render()};
+  }else{
+    const docs=[...new Set(S.clases.map(c=>c.docente.trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+    if(!docs.includes(vDoc))vDoc=docs[0]||'';
+    $('vCtl').innerHTML=`<label>Docente<select id="vP">${docs.map(d=>`<option ${d===vDoc?'selected':''}>${esc(d)}</option>`).join('')}</select></label>`;
+    if(!vDoc){$('vOut').innerHTML='<span class="empty">Aún no hay docentes cargados.</span>';return}
+    const cs=S.clases.filter(c=>norm(c.docente)===norm(vDoc));
+    const mal=new Set(), pares=[];
+    cs.forEach((a,i)=>cs.slice(i+1).forEach(b=>{if(a.dia===b.dia&&solapa(intervalo(a),intervalo(b))){mal.add(a.id);mal.add(b.id);pares.push([a,b])}}));
+    const hC=cs.filter(c=>c.tipo!=='coord').reduce((t,c)=>t+c.cant,0), hK=cs.filter(c=>c.tipo==='coord').reduce((t,c)=>t+c.cant,0);
+    let h=pares.length?pares.map(([a,b])=>`<div class="alert"><b>${DIAS[a.dia]}</b>: ${esc(nomG(a))} (${horaTxt(a)}) se superpone con ${esc(nomG(b))} (${horaTxt(b)}).</div>`).join(''):'<div class="good">✔ '+esc(vDoc)+' no tiene dos clases o coordinaciones en el mismo día y horario.</div>';
+    h+=`<div class="row" style="margin:10px 0"><span class="ok" style="padding:6px 12px;border-radius:8px"><b>${hC}</b> h de clase</span><span class="co" style="padding:6px 12px;border-radius:8px"><b>${hK}</b> h de coordinación</span><span style="padding:6px 12px;border-radius:8px;background:#ede9fe;color:#5b21b6"><b>${hC+hK}</b> h en total por semana</span></div>`;
+    Object.entries(TURNOS).forEach(([k,T])=>{
+      const ct=cs.filter(c=>c.turno===k); if(!ct.length)return;
+      h+=`<h3 style="font-size:13px;margin:12px 0 6px">${T.n}</h3><table><tr><th>Hora</th>${DIAS.map(d=>`<th>${d}</th>`).join('')}</tr>`;
+      T.h.forEach((x,i)=>{
+        h+=`<tr><th class="l">${i+1}ª<br><small>${x}</small></th>`;
+        DIAS.forEach((d,di)=>{
+          const act=ct.filter(c=>c.dia===di&&c.desde-1<=i&&i<c.desde-1+c.cant);
+          const bad=act.length>1||act.some(c=>mal.has(c.id));
+          h+=act.length?`<td class="cell ${bad?'bad':act.every(c=>c.tipo==='coord')?'co':'ok'}">${act.map(c=>`<b style="font-size:12px">${esc(c.tipo==='coord'?'Coordinación':c.grupo)}</b><small>${esc(c.tipo==='coord'?'':c.materia)}</small>${lugar(c)?`<small>📍 ${esc(lugar(c))}</small>`:''}`).join('<hr style="margin:3px 0;border:0;border-top:1px solid #0002">')}</td>`:'<td class="cell empty">—</td>';
+        });
+        h+='</tr>';
+      });
+      h+='</table>';
+    });
+    $('vOut').innerHTML=h;
+    $('vP').onchange=e=>{vDoc=e.target.value;render()};
+  }
+}
+function ahora(){
+  const n=new Date(), d=n.getDay();
+  $('qDia').value=d>=1&&d<=5?d-1:0;
+  $('qHora').value=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+  libres();
+}
+$('qDia').onchange=libres;$('qHora').oninput=libres;$('qAlu').oninput=libres;$('qAhora').onclick=ahora;
+
+/* ---------- archivo ---------- */
+function descargar(nombre,txt,tipo){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:tipo}));a.download=nombre;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+$('bExp').onclick=()=>descargar('horarios.json',JSON.stringify(S,null,1),'application/json');
+$('bImp').onclick=()=>$('file').click();
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.clases))throw 0;S=migrar(d);guardar();render()}catch(x){alert('El archivo no es válido.')}};r.readAsText(f);e.target.value=''};
+$('bCsv').onclick=()=>{
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const rows=[['Tipo','Docente','Grupo','Materia','Día','Turno','Horario','Horas','Recurso','Salón']].concat(
+    S.clases.map(c=>[c.tipo==='coord'?'Coordinación':'Clase',c.docente,c.grupo,c.materia,DIAS[c.dia],TURNOS[c.turno].n,horaTxt(c),c.cant,REC[c.rec]||'',c.salon]));
+  descargar('horarios.csv','﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv');
+};
+$('bClr').onclick=()=>{if(confirm('¿Borrar todas las clases cargadas?')){S.clases=[];guardar();limpiarForm();render()}};
+$('bEj').onclick=()=>{
+  const m=(docente,grupo,materia,dia,turno,desde,cant,rec,salon='')=>({id:'e'+Math.random().toString(36).slice(2,8),docente,grupo,materia,dia,turno,desde,cant,rec,salon});
+  S.clases=S.clases.concat([
+    m('Docente A','2ºMA','Programación Avanzada',2,'vesp',3,2,'inf'),
+    m('Docente B','3ºMB','Programación Full Stack',2,'vesp',3,2,'inf'),
+    m('Docente C','2ºMA','Redes Informáticas',2,'vesp',4,1,'inf'),
+    m('Docente D','3ºA','Cocina profesional',2,'vesp',3,2,'coc'),
+    m('Docente E','2ºDA','Cocina profesional',2,'vesp',4,1,'coc'),
+    m('Docente F','7ºA','Tecnología',2,'vesp',3,2,'','Salón 1')]);
+  if(!S.salones.length)S.salones=[{n:'Salón 1',cap:30},{n:'Salón 2',cap:24},{n:'Salón 3',cap:40}];
+  guardar();render();
+};
+
+/* ---------- inicio ---------- */
+$('fDia').innerHTML=DIAS.map((d,i)=>`<option value="${i}">${d}</option>`).join('');
+$('fTur').innerHTML=Object.entries(TURNOS).map(([k,t])=>`<option value="${k}">${t.n}</option>`).join('');
+$('qDia').innerHTML=DIAS.map((d,i)=>`<option value="${i}">${d}</option>`).join('');
+cargar();llenarHoras();ahora();render();
+</script>
+</body>
+</html>
