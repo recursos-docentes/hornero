@@ -169,7 +169,9 @@ const horaTxt=c=>{const [a,b]=intervalo(c);const f=m=>String(Math.floor(m/60)).p
 
 function migrar(d){
   const o={inf:d.inf||d.salas||2,coc:d.coc||1,salones:(d.salones||[]).map(x=>typeof x==='string'?{n:x,cap:0}:x),clases:d.clases};
-  o.clases.forEach(c=>{if(!c.tipo)c.tipo='clase';if(c.rec===undefined)c.rec=c.sala?'inf':'';if(c.salon===undefined)c.salon='';delete c.sala});
+  o.clases.forEach(c=>{if(!c.tipo)c.tipo='clase';
+    // Importaciones anteriores traían «9º EDUCACIÓN MEDIA BÁSICA»: se deja solo el grupo («9º»)
+    if(c.grupo){const m=c.grupo.match(/^(\d+\s*[º°])\s+[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ ().,]{5,}$/);if(m)c.grupo=m[1].replace(/\s/g,'')}if(c.rec===undefined)c.rec=c.sala?'inf':'';if(c.salon===undefined)c.salon='';delete c.sala});
   return o;
 }
 function guardar(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
