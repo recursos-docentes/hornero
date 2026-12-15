@@ -3,49 +3,53 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Controlador de horarios</title>
+<title>Armahorarios</title>
 <style>
 :root{--bg:#f4f5f9;--card:#fff;--ink:#111827;--mut:#4b5563;--line:#d9dde5;--field:#8792a2;--acc:#6d28d9;--acc2:#5b21b6;--ok:#dcfce7;--okt:#14532d;--warn:#fef3c7;--warnt:#78350f;--bad:#fee2e2;--badt:#7f1d1d}
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.5 system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+html{height:100%}
+body{margin:0;min-height:100%;display:flex;flex-direction:column;font:15px/1.5 system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
 header{background:var(--acc2);color:#fff;padding:14px 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 header h1{font-size:20px;margin:0;letter-spacing:.2px}
 header .sub{font-size:13px;color:#ede9fe}
-.pill{border:0;border-radius:999px;padding:6px 14px;font-weight:600;font-size:13px;background:#e5e7eb;color:#111827}
+.pill{border:0;border-radius:999px;padding:6px 14px;font-weight:600;font-size:13px;background:#e5e7eb;color:#111827;min-height:0;height:auto}
 .pill.ok{background:#bbf7d0;color:#14532d}.pill.bad{background:#fecaca;color:#7f1d1d}
 .nav{position:sticky;top:0;z-index:5;display:flex;gap:2px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line);padding:0 16px;box-shadow:0 1px 3px #0001}
-.nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:13px 16px;font-weight:600;color:var(--mut);white-space:nowrap}
+.nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:0 16px;height:48px;font-weight:600;color:var(--mut);white-space:nowrap}
 .nav button:hover{background:#f5f3ff;color:var(--acc2)}
 .nav button.on{color:var(--acc2);border-bottom-color:var(--acc)}
 .badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:#d1d5db;color:#111827;font-size:12px;text-align:center}
 .badge.bad{background:#b91c1c;color:#fff}
-main{max-width:1760px;margin:0 auto;padding:18px 16px 8px}
-.tab{display:none;gap:16px}
+main{flex:1;width:100%;max-width:1760px;margin:0 auto;padding:18px 16px}
+.tab{display:none;gap:16px;align-content:start}
 .tab.on{display:grid}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 1px 2px #0000000d}
 .card h2{font-size:16px;margin:0 0 12px}
 .hint{color:var(--mut);font-size:13px;margin:10px 0 0}
-button{font:inherit;border:1px solid var(--field);background:#fff;color:var(--ink);border-radius:8px;padding:7px 13px;cursor:pointer}
+button{font:inherit;font-size:14px;height:38px;border:1px solid var(--field);background:#fff;color:var(--ink);border-radius:8px;padding:0 14px;cursor:pointer;white-space:nowrap}
 button:hover{background:#f3f4f6}
 button.p{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
 button.p:hover{background:var(--acc2)}
 button.danger{color:#991b1b;border-color:#b91c1c}
 button.danger:hover{background:#fee2e2}
+button.sm{height:32px;padding:0 10px;font-size:13px}
 :focus-visible{outline:3px solid #7c3aed;outline-offset:2px}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
 label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:4px;font-weight:500}
-input,select{font:inherit;padding:7px 9px;border:1px solid var(--field);border-radius:8px;color:var(--ink);background:#fff}
+input,select{font:inherit;font-size:14px;height:38px;padding:0 10px;border:1px solid var(--field);border-radius:8px;color:var(--ink);background:#fff;min-width:0}
 input:disabled,select:disabled{background:#f3f4f6;color:#6b7280}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.tabs button{border-radius:999px;padding:6px 14px}
+.tabs button{border-radius:999px}
 .tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
 table{border-collapse:collapse;width:100%}
 th,td{border:1px solid var(--line);padding:6px 8px;text-align:center;vertical-align:top}
 th{background:#eef0f4;color:#1f2937;font-size:13px}
 td.l,th.l{text-align:left}
+td input,td select{height:32px;width:100%}
 .cell{font-size:13px;min-width:96px}
 .cell b{font-size:14px;display:block}
-.cell small{display:block;color:inherit;opacity:.9;line-height:1.3;font-size:12.5px}
+.cell small{display:block;color:inherit;opacity:.92;line-height:1.3;font-size:12.5px}
+th small{display:block;font-weight:400;color:var(--mut)}
 .ok{background:var(--ok);color:var(--okt)}
 .warn{background:var(--warn);color:var(--warnt)}
 .co{background:#e0e7ff;color:#312e81}
@@ -59,115 +63,161 @@ td.l,th.l{text-align:left}
 tr.conf td{background:#fff1f2}
 @keyframes fl{0%{background:#fde047}100%{background:transparent}}
 tr.flash td{animation:fl 3s ease-out}
-.x{color:#b91c1c;border:none;background:none;padding:2px 8px;font-size:16px}
+.x{color:#b91c1c;border:none;background:none;padding:0 8px;font-size:16px;height:32px}
 .scroll{overflow-x:auto}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-#lista td,#lista th{white-space:nowrap}
-#lista{max-height:62vh;overflow:auto}
-#lista th{position:sticky;top:0;z-index:1}
-#lista td.w{white-space:normal;min-width:230px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.row.c{align-items:center}
+.split{display:grid;grid-template-columns:minmax(250px,320px) 1fr;gap:16px;align-items:start}
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+.dl{display:grid;gap:6px;margin-top:12px;max-height:62vh;overflow:auto}
+.dItem{display:block;width:100%;height:auto;text-align:left;padding:8px 12px;border-radius:10px;line-height:1.3}
+.dItem small{display:block;color:var(--mut);font-size:12.5px}
+.dItem.on{border-color:var(--acc);background:#f5f3ff;box-shadow:inset 4px 0 0 var(--acc)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips span{padding:5px 12px;border-radius:8px;font-size:14px}
+#tablaClases td,#tablaClases th,#listaAll td,#listaAll th{white-space:nowrap}
+#listaAll{max-height:62vh;overflow:auto}
+#listaAll th{position:sticky;top:0;z-index:1}
+td.w{white-space:normal!important;min-width:200px}
 footer{text-align:center;padding:18px;color:var(--mut);font-size:13px}
 @media print{header .pill,.nav,.form,.noprint{display:none}.tab{display:none}.tab.on{display:grid}}
 </style>
 </head>
 <body>
 <header>
-  <div><h1>Controlador de horarios</h1><div class="sub">Docentes, salas de informática, cocina y salones</div></div>
+  <div><h1>Armahorarios</h1><div class="sub">Horarios de docentes, grupos y uso de salones y espacios</div></div>
   <button id="estado" class="pill" type="button" aria-live="polite">Sin datos</button>
 </header>
 <nav class="nav noprint" id="nav" role="tablist" aria-label="Secciones">
   <button role="tab" data-tab="libres">🔎 Disponibilidad</button>
-  <button role="tab" data-tab="clases">✏️ Clases</button>
+  <button role="tab" data-tab="docentes">👩‍🏫 Docentes</button>
+  <button role="tab" data-tab="grupos">👥 Grupos</button>
   <button role="tab" data-tab="horarios">📅 Horarios</button>
-  <button role="tab" data-tab="recursos">🏫 Recursos</button>
+  <button role="tab" data-tab="recursos">🏫 Salones</button>
   <button role="tab" data-tab="conflictos">⚠️ Conflictos <span class="badge" id="nConf">0</span></button>
-  <button role="tab" data-tab="config">⚙️ Configuración</button>
+  <button role="tab" data-tab="config">⚙️ Configuración y datos</button>
 </nav>
 <main>
-  <div class="tab" id="t-libres"><section class="card" id="libres">
-    <h2>¿Qué está libre? <small style="font-weight:400;color:var(--mut)">(consulta por día y hora)</small></h2>
-    <div class="row noprint" style="margin-bottom:10px">
-      <label>Día<select id="qDia"></select></label>
-      <label>Hora<input type="time" id="qHora"></label>
-      <label>Alumnos del grupo (opcional)<input id="qAlu" type="number" min="0" style="width:90px" placeholder="ej. 28"></label>
-      <button id="qAhora">Ahora</button>
-    </div>
-    <div id="qRes"></div>
-  </section></div>
-  <div class="tab" id="t-clases"><section class="card noprint">
-    <h2>Datos</h2>
-    <div class="row">
-      <button id="bXls" class="p">Importar Excel de horarios</button>
-      <button id="bExp">Guardar archivo</button>
-      <button id="bImp">Abrir archivo</button>
-      <button id="bCsv">Exportar CSV</button>
-      <input type="file" id="fileX" accept=".xlsx,.xls" hidden>
-      <input type="file" id="file" accept=".json" hidden>
-    </div>
-  </section>
-  <section class="card noprint">
-    <h2 id="tForm">Agregar clase</h2>
-    <div class="form">
-      <label>Tipo<select id="fTip"><option value="clase">Clase</option><option value="coord">Coordinación</option></select></label>
-      <label>Docente<input id="fDoc" list="dlDoc" placeholder="Nombre"></label>
-      <label>Grupo<input id="fGru" list="dlGru" placeholder="ej. 2ºMA"></label>
-      <label>Materia<input id="fMat" list="dlMat" placeholder="ej. Programación"></label>
-      <label>Día<select id="fDia"></select></label>
-      <label>Turno<select id="fTur"></select></label>
-      <label>Desde la hora<select id="fDes"></select></label>
-      <label>Cantidad de horas<select id="fCan"></select></label>
-      <label>Usa recurso<select id="fRec"><option value="">Ninguno</option><option value="inf">Sala de informática</option><option value="coc">Cocina</option></select></label>
-      <label>Alumnos<input id="fAlu" type="number" min="0" max="200" placeholder="(opcional)"></label>
-      <label>Salón<input id="fSalon" list="dlSalon" placeholder="(opcional)"></label>
-      <div class="row"><button class="p" id="bAdd">Agregar</button><button id="bCan" hidden>Cancelar</button></div>
-    </div>
-    <datalist id="dlSalon"></datalist><datalist id="dlDoc"></datalist><datalist id="dlGru"></datalist><datalist id="dlMat"></datalist>
-    
-  </section>
-  <section class="card">
-    <div class="row" style="justify-content:space-between;margin-bottom:8px">
-      <h2 style="margin:0">Clases cargadas (<span id="nCl">0</span>)</h2>
-      <label style="flex-direction:row;align-items:center;gap:6px">Filtrar docente
-        <select id="fFil"><option value="">Todos</option></select></label>
-    </div>
-    <div class="scroll" id="lista"></div>
-  </section></div>
-  <div class="tab" id="t-horarios"><section class="card">
-    <h2>Vistas de horarios</h2>
-    <div class="tabs" id="tabVis"><button data-v="dia">Por día (todos los grupos)</button><button data-v="doc">Por docente</button></div>
-    <div class="row noprint" id="vCtl" style="margin-bottom:10px"></div>
-    <div class="scroll" id="vOut"></div>
-  </section></div>
-  <div class="tab" id="t-recursos"><section class="card">
-    <h2>Ocupación de recursos</h2>
-    <div class="tabs" id="tabRec"></div>
-    <div class="tabs" id="tabTur"></div>
-    <div class="legend"><span class="ok">Hay sala libre</span><span class="warn">Salas completas</span><span class="bad">Más docentes que salas</span></div>
-    <div class="scroll" id="grid"></div>
-  </section></div>
-  <div class="tab" id="t-conflictos"><section class="card" id="alertas"></section></div>
-  <div class="tab" id="t-config"><section class="card noprint">
-    <h2>Configuración</h2>
-    <div class="form">
-      <label>Salas de informática (cantidad)<input id="cInf" type="number" min="1" max="10"></label>
-      <label>Cocinas (cantidad)<input id="cCoc" type="number" min="1" max="10"></label>
-      </div>
-    <div style="margin-top:12px"><b style="font-size:13px">Salones</b> <small style="color:var(--mut)">(nombre y capacidad máxima de alumnos)</small>
-      <div id="cSal" style="display:grid;gap:6px;margin-top:6px;max-width:520px"></div>
-      <button id="bSal" style="margin-top:8px">+ Agregar salón</button></div>
-  </section>
-  <section class="card noprint">
-    <h2>Otras acciones</h2>
-    <div class="row">
-      <button id="bEj">Cargar ejemplo</button>
-      <button id="bClr" class="danger">Vaciar todo</button>
-    </div>
-    <p class="hint">«Vaciar todo» borra todas las clases cargadas. Antes conviene usar «Guardar archivo» en la pestaña Clases.</p>
-  </section></div>
-</main>
-<div id="msg" style="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#fff;border:1px solid var(--line);box-shadow:0 4px 14px #0003;border-radius:8px;padding:0;font-size:13px;max-width:90vw;z-index:9"></div>
-<footer>Recurso de Prof. Elizabeth Izquierdo</footer>
 
+  <div class="tab" id="t-libres">
+    <section class="card">
+      <h2>¿Qué está libre? <small style="font-weight:400;color:var(--mut)">(consulta por día y hora)</small></h2>
+      <div class="row noprint" style="margin-bottom:14px">
+        <label>Día<select id="qDia"></select></label>
+        <label>Hora<input type="time" id="qHora"></label>
+        <label>Alumnos del grupo (opcional)<input id="qAlu" type="number" min="0" style="width:150px" placeholder="ej. 28"></label>
+        <button id="qAhora" class="p">Ahora</button>
+      </div>
+      <div id="qRes"></div>
+    </section>
+  </div>
+
+  <div class="tab" id="t-docentes">
+    <div class="split">
+      <section class="card">
+        <h2>Docentes</h2>
+        <div class="row" style="flex-wrap:nowrap">
+          <label style="flex:1;min-width:0">Agregar docente<input id="nDoc" placeholder="Nombre y apellido"></label>
+          <button class="p" id="bNDoc">Agregar</button>
+        </div>
+        <div class="dl" id="listaDoc"></div>
+      </section>
+      <section class="card" id="panelDoc">
+        <div id="docHead"></div>
+        <div id="docForm">
+          <h3 id="tForm" style="font-size:15px;margin:16px 0 10px">Agregar horario</h3>
+          <div class="form">
+            <label>Tipo<select id="fTip"><option value="clase">Clase</option><option value="coord">Coordinación</option></select></label>
+            <label>Grupo<input id="fGru" list="dlGru" placeholder="ej. 2ºMA"></label>
+            <label>Materia<input id="fMat" list="dlMat" placeholder="ej. Programación"></label>
+            <label>Día<select id="fDia"></select></label>
+            <label>Turno<select id="fTur"></select></label>
+            <label>Desde la hora<select id="fDes"></select></label>
+            <label>Cantidad de horas<select id="fCan"></select></label>
+            <label>Lugar de la clase<select id="fRec"></select></label>
+            <label>Docente<select id="fDoc"></select></label>
+            <div class="row"><button class="p" id="bAdd">Agregar horario</button><button id="bCan" hidden>Cancelar</button></div>
+          </div>
+          <datalist id="dlGru"></datalist><datalist id="dlMat"></datalist>
+          <p class="hint">Si el grupo no existe todavía, se crea solo; sus alumnos y su salón habitual se completan en la pestaña Grupos. «Lugar de la clase» solo se cambia cuando esa clase se da en otro espacio (sala de informática, cocina, etc.).</p>
+        </div>
+        <div class="scroll" id="tablaClases" style="margin-top:14px"></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="tab" id="t-grupos">
+    <section class="card noprint">
+      <h2>Agregar grupo</h2>
+      <div class="form">
+        <label>Grupo<input id="gN" placeholder="ej. 2ºMA"></label>
+        <label>Alumnos (aprox.)<input id="gA" type="number" min="0" max="200" placeholder="ej. 28"></label>
+        <label>Salón asignado<select id="gS"></select></label>
+        <div class="row"><button class="p" id="bAddG">Agregar grupo</button></div>
+      </div>
+      <p class="hint">Los salones y espacios se cargan en «Configuración y datos». Si una clase se da en otro lugar (sala de informática, cocina, etc.), se indica en el horario del docente.</p>
+    </section>
+    <section class="card">
+      <h2>Grupos (<span id="nGru">0</span>)</h2>
+      <div class="scroll" id="listaGru"></div>
+    </section>
+  </div>
+
+  <div class="tab" id="t-horarios">
+    <section class="card">
+      <h2>Vistas de horarios</h2>
+      <div class="tabs" id="tabVis"><button data-v="dia">Por día (todos los grupos)</button><button data-v="doc">Por docente</button><button data-v="lista">Todas las clases</button></div>
+      <div class="row noprint" id="vCtl" style="margin-bottom:12px"></div>
+      <div class="scroll" id="vOut"></div>
+    </section>
+  </div>
+
+  <div class="tab" id="t-recursos">
+    <section class="card">
+      <h2>Ocupación de salones y espacios</h2>
+      <div class="tabs" id="tabRec"></div>
+      <div class="tabs" id="tabTur"></div>
+      <div class="legend" style="margin:0 0 10px"><span class="ok">Hay lugar libre</span><span class="warn">Completo</span><span class="bad">Más clases que lugares</span></div>
+      <div class="scroll" id="grid"></div>
+    </section>
+  </div>
+
+  <div class="tab" id="t-conflictos">
+    <section class="card" id="alertas"></section>
+  </div>
+
+  <div class="tab" id="t-config">
+    <section class="card noprint">
+      <h2>Datos</h2>
+      <div class="row">
+        <button id="bXls" class="p">Importar Excel de horarios</button>
+        <button id="bExp">Guardar archivo</button>
+        <button id="bImp">Abrir archivo</button>
+        <button id="bCsv">Exportar CSV</button>
+        <input type="file" id="fileX" accept=".xlsx,.xls" hidden>
+        <input type="file" id="file" accept=".json" hidden>
+      </div>
+      <p class="hint">«Guardar archivo» y «Abrir archivo» sirven de respaldo. El CSV es solo para leer o imprimir en Excel.</p>
+    </section>
+    <section class="card noprint">
+      <h2>Salones y espacios</h2>
+      <p class="hint" style="margin:0 0 10px">Cargue aquí todos los lugares donde se dan clases: salones, sala de informática, cocina, laboratorio, etc. «Cantidad» indica cuántos ambientes iguales hay y se pueden usar a la vez (ej.: Sala de informática, cantidad 2).</p>
+      <div id="cSal" style="display:grid;gap:8px;max-width:640px"></div>
+      <button id="bSal" style="margin-top:10px">+ Agregar salón o espacio</button>
+    </section>
+    <section class="card noprint">
+      <h2>Otras acciones</h2>
+      <div class="row">
+        <button id="bEj">Cargar ejemplo</button>
+        <button id="bClr" class="danger">Vaciar todo</button>
+      </div>
+      <p class="hint">«Vaciar todo» borra docentes, grupos y clases. Antes conviene usar «Guardar archivo».</p>
+    </section>
+  </div>
+
+</main>
+<div id="msg" style="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#fff;border:1px solid var(--line);box-shadow:0 4px 14px #0003;border-radius:8px;padding:0;font-size:14px;max-width:90vw;z-index:9"></div>
+<footer>Recurso de Prof. Elizabeth Izquierdo</footer>
 <script>
 const DIAS=['Lunes','Martes','Miércoles','Jueves','Viernes'];
 const TURNOS={
@@ -176,30 +226,59 @@ const TURNOS={
   noct:{n:'Vespertino-Nocturno',h:['16:10-16:55','16:55-17:40','17:45-18:30','18:30-19:15','19:20-20:05','20:05-20:50','20:50-21:35','21:35-22:20']}
 };
 const KEY='controlador-horarios-v1';
-let visVer='dia',vDia=0,vTur='mat',vDoc='';
-let S={inf:2,coc:1,salones:[],clases:[]}, editId=null, turnoVer='mat', recVer='inf';
-const REC={inf:'Sala de informática',coc:'Cocina'};
-const cap=k=>S[k]||1;
-const capSalon=n=>{const x=S.salones.find(y=>norm(y.n)===norm(n||''));return x?x.cap:0};
+const NONE='__none';
+let S={salones:[],docentes:[],grupos:[],clases:[]};
+let editId=null,turnoVer='mat',salVer='',visVer='dia',vDia=0,vTur='mat',vDoc='',vFil='',docSel='',flashId=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const mins=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
 const rango=h=>{const [a,b]=h.split('-').map(s=>mins(s.trim()));return [a,b]};
-const norm=s=>s.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ');
-
-function intervalo(c){
-  const hs=TURNOS[c.turno].h, a=c.desde-1, b=Math.min(a+c.cant-1,7);
-  return [rango(hs[a])[0], rango(hs[b])[1]];
-}
+const norm=s=>String(s||'').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ');
+const fm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const cantSalon=n=>{const x=S.salones.find(y=>norm(y.n)===norm(n));return x?Math.max(1,x.cant||1):1};
 const solapa=(x,y)=>x[0]<y[1]&&y[0]<x[1];
-const horaTxt=c=>{const [a,b]=intervalo(c);const f=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');return f(a)+'-'+f(b)};
+function intervalo(c){const hs=TURNOS[c.turno].h,a=c.desde-1,b=Math.min(a+c.cant-1,7);return [rango(hs[a])[0],rango(hs[b])[1]]}
+const horaTxt=c=>{const [a,b]=intervalo(c);return fm(a)+'-'+fm(b)};
+const nomG=c=>c.tipo==='coord'?'Coordinación':c.grupo;
 
+/* ---------- datos ---------- */
+const grupoDe=n=>S.grupos.find(g=>norm(g.n)===norm(n));
+const capSalon=n=>{const x=S.salones.find(y=>norm(y.n)===norm(n));return x?x.cap||0:0};
+const salonDe=c=>{if(c.tipo==='coord')return '';if(c.lugar)return c.lugar;const g=grupoDe(c.grupo);return g?g.salon||'':''};
+const lugar=salonDe;
+function asegurarGrupo(n){n=(n||'').trim();if(n&&!grupoDe(n))S.grupos.push({n,alu:0,salon:''})}
+function todosDocentes(){
+  const m=new Map();
+  S.docentes.concat(S.clases.map(c=>c.docente)).forEach(d=>{d=(d||'').trim();if(d&&!m.has(norm(d)))m.set(norm(d),d)});
+  return [...m.values()].sort((a,b)=>a.localeCompare(b,'es'));
+}
 function migrar(d){
-  const o={inf:d.inf||d.salas||2,coc:d.coc||1,salones:(d.salones||[]).map(x=>typeof x==='string'?{n:x,cap:0}:x),clases:d.clases};
-  o.clases.forEach(c=>{if(!c.tipo)c.tipo='clase';
+  const o={salones:(d.salones||[]).map(x=>typeof x==='string'?{n:x,cap:0,cant:1}:x),docentes:d.docentes||[],grupos:d.grupos||[],clases:d.clases||[]};
+  let usoInf=false,usoCoc=false;
+  o.clases.forEach(c=>{
+    if(!c.tipo)c.tipo='clase';
+    // formato anterior: «recurso» fijo (sala de informática / cocina) pasa a ser un salón más
+    const viejo=c.rec||(c.sala?'inf':'');
+    if(viejo==='inf'){c.lugar='Sala de informática';usoInf=true}
+    if(viejo==='coc'){c.lugar='Cocina';usoCoc=true}
+    delete c.rec;delete c.sala;
     if(c.grupo==='ALIMENTACIÓN (TRAY.II, MOD. 3)'||c.grupo==='F.PB')c.grupo='FA1';
-    // Importaciones anteriores traían «9º EDUCACIÓN MEDIA BÁSICA»: se deja solo el grupo («9º»)
-    if(c.grupo){const m=c.grupo.match(/^(\d+\s*[º°])\s+[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ ().,]{5,}$/);if(m)c.grupo=m[1].replace(/\s/g,'')}if(c.rec===undefined)c.rec=c.sala?'inf':'';if(c.salon===undefined)c.salon='';delete c.sala});
+    if(c.grupo){const m=c.grupo.match(/^(\d+\s*[º°])\s+[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ ().,]{5,}$/);if(m)c.grupo=m[1].replace(/\s/g,'')}
+  });
+  o.clases.forEach(c=>{
+    if(c.grupo&&c.tipo!=='coord'){
+      let g=o.grupos.find(x=>norm(x.n)===norm(c.grupo));
+      if(!g){g={n:c.grupo,alu:0,salon:''};o.grupos.push(g)}
+      if(c.alu&&!g.alu)g.alu=c.alu;
+      if(c.salon&&!g.salon)g.salon=c.salon;
+    }
+    delete c.alu;delete c.salon;
+  });
+  const asegSalon=(n,cant)=>{if(!o.salones.some(x=>norm(x.n)===norm(n)))o.salones.push({n,cap:0,cant})};
+  if(usoInf||d.inf)asegSalon('Sala de informática',d.inf||d.salas||2);
+  if(usoCoc||d.coc)asegSalon('Cocina',d.coc||1);
+  o.salones.forEach(x=>{x.cant=x.cant||1;x.cap=x.cap||0});
+  o.grupos.forEach(g=>{g.alu=g.alu||0;g.salon=g.salon||''});
   return o;
 }
 function guardar(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -207,172 +286,392 @@ function cargar(){try{const j=localStorage.getItem(KEY);if(j){const d=JSON.parse
 
 /* ---------- análisis ---------- */
 function analizar(){
-  const conf={salas:[],salones:[],docentes:[],cupo:S.clases.filter(c=>c.salon&&c.alu&&capSalon(c.salon)&&c.alu>capSalon(c.salon)),ids:new Set()};
-  conf.cupo.forEach(c=>conf.ids.add(c.id));
+  const conf={salones:[],docentes:[],grupos:[],cupo:[],ids:new Set()};
+  const vistos=new Set();
+  S.clases.forEach(c=>{
+    if(c.tipo==='coord'||!c.grupo)return;
+    const g=grupoDe(c.grupo),sa=salonDe(c),cp=capSalon(sa),k=norm(c.grupo)+'|'+norm(sa);
+    if(g&&sa&&cp&&g.alu>cp&&!vistos.has(k)){vistos.add(k);conf.cupo.push({g,salon:sa,cp})}
+  });
   DIAS.forEach((d,di)=>{
     const cs=S.clases.filter(c=>c.dia===di);
-    Object.keys(REC).forEach(k=>{
-      const sala=cs.filter(c=>c.rec===k);
-      const puntos=[...new Set(sala.map(c=>intervalo(c)[0]))].sort((a,b)=>a-b);
+    // salones y espacios: no más clases (de grupos distintos) que ambientes
+    const nombres=[...new Set(cs.map(salonDe).filter(Boolean).map(norm))];
+    nombres.forEach(nn=>{
+      const en=cs.filter(c=>norm(salonDe(c))===nn);
+      const puntos=[...new Set(en.map(c=>intervalo(c)[0]))].sort((a,b)=>a-b);
       let ultimo=null;
       puntos.forEach(p=>{
-        const act=sala.filter(c=>{const [a,b]=intervalo(c);return a<=p&&p<b});
-        if(act.length>cap(k)){
+        const act=en.filter(c=>{const [a,b]=intervalo(c);return a<=p&&p<b});
+        const grupos=new Set(act.map(c=>norm(c.grupo)));
+        if(grupos.size>cantSalon(nn)){
           const key=act.map(c=>c.id).sort().join();
-          if(key===ultimo)return; ultimo=key;
+          if(key===ultimo)return;ultimo=key;
           act.forEach(c=>conf.ids.add(c.id));
-          conf.salas.push({dia:d,k,ini:Math.max(...act.map(c=>intervalo(c)[0])),fin:Math.min(...act.map(c=>intervalo(c)[1])),act});
+          conf.salones.push({dia:d,salon:salonDe(act[0]),cant:cantSalon(nn),ini:Math.max(...act.map(c=>intervalo(c)[0])),fin:Math.min(...act.map(c=>intervalo(c)[1])),act});
         }
       });
     });
-    // Mismo salón ocupado por dos clases
     for(let i=0;i<cs.length;i++)for(let j=i+1;j<cs.length;j++){
       const a=cs[i],b=cs[j];
-      if(a.salon&&norm(a.salon)===norm(b.salon)&&solapa(intervalo(a),intervalo(b))){
-        conf.salones.push({dia:d,a,b});conf.ids.add(a.id);conf.ids.add(b.id);
-      }
-    }
-    // Docente en dos lugares a la vez
-    for(let i=0;i<cs.length;i++)for(let j=i+1;j<cs.length;j++){
-      const a=cs[i],b=cs[j];
-      if(norm(a.docente)&&norm(a.docente)===norm(b.docente)&&solapa(intervalo(a),intervalo(b))){
-        conf.docentes.push({dia:d,a,b});conf.ids.add(a.id);conf.ids.add(b.id);
-      }
+      if(!solapa(intervalo(a),intervalo(b)))continue;
+      if(a.tipo!=='coord'&&b.tipo!=='coord'&&a.grupo&&norm(a.grupo)===norm(b.grupo)){conf.grupos.push({dia:d,a,b});conf.ids.add(a.id);conf.ids.add(b.id)}
+      if(norm(a.docente)&&norm(a.docente)===norm(b.docente)){conf.docentes.push({dia:d,a,b});conf.ids.add(a.id);conf.ids.add(b.id)}
     }
   });
   return conf;
 }
-const fm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+
+/* ---------- colores por materia ---------- */
+const PAL=['#bfdbfe','#ddd6fe','#fed7aa','#a5f3fc','#f5d0fe','#fef08a','#d9f99d','#a7f3d0','#e7d3bf','#fbcfe8','#99f6e4','#cbd5e1',
+           '#93c5fd','#c4b5fd','#fdba74','#67e8f9','#f0abfc','#fde047','#bef264','#6ee7b7','#d4b896','#f9a8d4','#5eead4','#94a3b8'];
+const matsDe=cs=>[...new Set(cs.filter(c=>c.tipo!=='coord'&&norm(c.materia))
+  .map(c=>norm(c.materia)))].sort();
+const colorMat=(lista,m)=>{const i=lista.indexOf(norm(m));return i<0?'background:#f3f4f6;color:#4b5563':`background:${PAL[i%PAL.length]};color:#1f2937`};
+const leyendaMat=(cs,lista)=>{const v={};cs.filter(c=>c.tipo!=='coord'&&norm(c.materia)).forEach(c=>{v[norm(c.materia)]=c.materia.trim()});
+  return lista.map(k=>`<span style="${colorMat(lista,k)}">${esc(v[k])}</span>`).join('')};
+const celda=c=>{const l=lugar(c);return `<b style="font-size:13px">${esc(c.materia||'—')}</b><small>${esc(c.docente||'(sin docente)')}</small><small>📍 ${l?esc(l):'<i>sin asignar</i>'}</small>`};
+const SEP='<hr style="margin:4px 0;border:0;border-top:1px solid #0002">';
+
+/* ---------- aviso ---------- */
+let msgT=null;
+function aviso(t,ok){const m=$('msg');m.style.color=ok?'#14532d':'#7f1d1d';m.style.padding=t?'10px 16px':'0';m.textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>{m.textContent='';m.style.padding='0'},6000)}
+const confirmar=(btn,fn,txt)=>{
+  if(btn.dataset.sure){clearTimeout(btn._t);btn.textContent=btn.dataset.old;delete btn.dataset.sure;fn();return}
+  btn.dataset.old=btn.textContent;btn.dataset.sure=1;btn.textContent=txt||'¿Seguro? Tocar de nuevo';
+  btn._t=setTimeout(()=>{btn.textContent=btn.dataset.old;delete btn.dataset.sure},4000);
+};
 
 /* ---------- render ---------- */
 function render(){
   const conf=analizar();
-  // alertas
+  renderAlertas(conf);renderDocentes(conf);renderGrupos();renderRecursos();renderConfig();libres();vistas(conf);
+}
+function renderAlertas(conf){
+  const nC=conf.salones.length+conf.docentes.length+conf.grupos.length+conf.cupo.length;
   let h='';
-  const nC=conf.salas.length+conf.salones.length+conf.docentes.length+conf.cupo.length;
-  if(!S.clases.length) h='<div class="good" style="background:#eef2ff;border-color:#6366f1;color:#3730a3">Aún no hay clases cargadas. Agregue clases abajo o use «Cargar ejemplo».</div>';
-  else if(!nC) h='<div class="good">✔ Sin conflictos: ningún recurso ni salón se usa de más y ningún docente está en dos lugares a la vez.</div>';
+  if(!S.clases.length)h='<div class="good" style="background:#eef2ff;border-color:#6366f1;color:#3730a3">Aún no hay clases cargadas. Agregue docentes y sus horarios, o importe el Excel desde «Configuración y datos».</div>';
+  else if(!nC)h='<div class="good">✔ Sin conflictos: ningún salón o espacio se usa de más, ningún grupo ni docente está en dos lugares a la vez.</div>';
   else{
     h='<h2>Conflictos detectados ('+nC+')</h2>';
-    conf.salas.forEach(x=>{h+=`<div class="alert"><b>${x.dia} ${fm(x.ini)}–${fm(x.fin)} · ${REC[x.k]}</b>: ${x.act.length} clases y solo hay ${cap(x.k)}. → `+x.act.map(c=>`${esc(c.docente)} (${esc(c.grupo)}, ${esc(c.materia)}, ${TURNOS[c.turno].n})`).join(' · ')+'</div>'});
-    conf.salones.forEach(x=>{h+=`<div class="alert"><b>${x.dia} · ${esc(x.a.salon)}</b>: ocupado a la vez por ${esc(x.a.docente)} (${esc(x.a.grupo)}, ${horaTxt(x.a)}) y ${esc(x.b.docente)} (${esc(x.b.grupo)}, ${horaTxt(x.b)}).</div>`});
-    conf.cupo.forEach(c=>{h+=`<div class="alert t"><b>${DIAS[c.dia]}</b>: ${esc(c.grupo)} (${c.alu} alumnos, ${esc(c.docente)}) está en ${esc(c.salon)}, con capacidad para ${capSalon(c.salon)}.</div>`});
+    conf.salones.forEach(x=>{h+=`<div class="alert"><b>${x.dia} ${fm(x.ini)}–${fm(x.fin)} · ${esc(x.salon)}</b>: ${new Set(x.act.map(c=>norm(c.grupo))).size} grupos a la vez y ${x.cant>1?'solo hay '+x.cant+' ambientes':'hay un solo ambiente'}. → `+x.act.map(c=>`${esc(c.grupo)} (${esc(c.materia)}, ${esc(c.docente||'sin docente')}, ${TURNOS[c.turno].n})`).join(' · ')+'</div>'});
+    conf.grupos.forEach(x=>{h+=`<div class="alert"><b>${x.dia} · grupo ${esc(x.a.grupo)}</b>: dos clases a la vez — ${esc(x.a.materia)} (${esc(x.a.docente||'sin docente')}, ${horaTxt(x.a)}) y ${esc(x.b.materia)} (${esc(x.b.docente||'sin docente')}, ${horaTxt(x.b)}).</div>`});
     conf.docentes.forEach(x=>{h+=`<div class="alert t"><b>${x.dia}</b>: ${esc(x.a.docente)} tiene dos clases superpuestas: ${esc(nomG(x.a))} ${horaTxt(x.a)} y ${esc(nomG(x.b))} ${horaTxt(x.b)}.</div>`});
+    conf.cupo.forEach(x=>{h+=`<div class="alert t"><b>Grupo ${esc(x.g.n)}</b>: ${x.g.alu} alumnos en ${esc(x.salon)}, con capacidad para ${x.cp}.</div>`});
   }
   $('alertas').innerHTML=h;
-  const pill=$('estado'), vacio=!S.clases.length;
+  const pill=$('estado'),vacio=!S.clases.length;
   pill.className='pill '+(vacio?'':nC?'bad':'ok');
   pill.textContent=vacio?'Sin datos':nC?'⚠ '+nC+' conflicto'+(nC>1?'s':''):'✔ Sin conflictos';
-  $('nConf').textContent=nC; $('nConf').className='badge'+(nC?' bad':'');
+  $('nConf').textContent=nC;$('nConf').className='badge'+(nC?' bad':'');
+}
 
-  $('tabRec').innerHTML=Object.entries(REC).map(([k,n])=>`<button class="${k===recVer?'on':''}" data-r="${k}">${n} (${cap(k)})</button>`).join('');
-  $('tabRec').querySelectorAll('button').forEach(b=>b.onclick=()=>{recVer=b.dataset.r;render()});
-  // pestañas de turno
+/* ----- ocupación de salones (grillas) ----- */
+function renderRecursos(){
+  const sal=S.salones.filter(x=>x.n);
+  if(!sal.some(x=>x.n===salVer))salVer=sal[0]?sal[0].n:'';
+  $('tabRec').innerHTML=sal.map(x=>`<button class="${x.n===salVer?'on':''}" data-r="${esc(x.n)}">${esc(x.n)}${x.cant>1?' ('+x.cant+')':''}</button>`).join('')||'<span class="empty">Cargue sus salones y espacios en «Configuración y datos».</span>';
+  $('tabRec').querySelectorAll('button').forEach(b=>b.onclick=()=>{salVer=b.dataset.r;render()});
   $('tabTur').innerHTML=Object.entries(TURNOS).map(([k,t])=>`<button class="${k===turnoVer?'on':''}" data-t="${k}">${t.n}</button>`).join('');
   $('tabTur').querySelectorAll('button').forEach(b=>b.onclick=()=>{turnoVer=b.dataset.t;render()});
-
-  // grilla
-  const T=TURNOS[turnoVer];
+  if(!salVer){$('grid').innerHTML='';return}
+  const T=TURNOS[turnoVer],ca=cantSalon(salVer);
   let g='<table><tr><th>Hora</th>'+DIAS.map(d=>`<th>${d}</th>`).join('')+'</tr>';
   T.h.forEach((hh,i)=>{
-    g+=`<tr><th class="l">${i+1}ª<br><small>${hh}</small></th>`;
+    g+=`<tr><th class="l">${i+1}ª<small>${hh}</small></th>`;
     const r=rango(hh);
     DIAS.forEach((d,di)=>{
-      const act=S.clases.filter(c=>c.rec===recVer&&c.dia===di&&solapa(intervalo(c),r));
-      const n=act.length;
-      const cls=n===0?'empty':n>cap(recVer)?'bad':n===cap(recVer)?'warn':'ok';
-      g+=`<td class="cell ${cls}">`+(n?`<b>${n}/${cap(recVer)}</b>`+act.map(c=>`<small>${esc(c.docente)} · ${esc(c.grupo)}</small>`).join(''):'—')+'</td>';
+      const act=S.clases.filter(c=>norm(salonDe(c))===norm(salVer)&&c.dia===di&&solapa(intervalo(c),r));
+      const n=new Set(act.map(c=>norm(c.grupo))).size,cls=n===0?'empty':n>ca?'bad':n===ca?'warn':'ok';
+      g+=`<td class="cell ${cls}">`+(n?`<b>${n}/${ca}</b>`+act.map(c=>`<small>${esc(c.grupo)} · ${esc(c.docente||'(sin docente)')}</small>`).join(''):'—')+'</td>';
     });
     g+='</tr>';
   });
   $('grid').innerHTML=g+'</table>';
-
-  // lista
-  const docs=[...new Set(S.clases.map(c=>c.docente.trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
-  const fil=$('fFil').value;
-  $('fFil').innerHTML='<option value="">Todos</option>'+docs.map(d=>`<option ${d===fil?'selected':''}>${esc(d)}</option>`).join('');
-  const lista=S.clases.filter(c=>!fil||c.docente.trim()===fil)
-    .sort((a,b)=>a.docente.localeCompare(b.docente,'es')||a.dia-b.dia||intervalo(a)[0]-intervalo(b)[0]);
-  $('nCl').textContent=S.clases.length;
-  $('lista').innerHTML=lista.length?'<table><tr><th class="l">Docente</th><th class="l">Grupo</th><th class="l">Materia</th><th>Recurso</th><th class="l">Salón</th><th>Día</th><th>Turno</th><th>Horario</th><th></th></tr>'+
-    lista.map(c=>`<tr class="${conf.ids.has(c.id)?'conf':''} ${c.id===flashId?'flash':''}"><td class="l">${esc(c.docente)||'<span class="empty">(sin docente)</span>'}</td><td class="l">${esc(c.grupo)}</td><td class="l w">${c.tipo==='coord'?'<span class="co" style="padding:1px 6px;border-radius:5px">Coordinación</span>':''}${c.tipo==='coord'&&c.materia==='Coordinación'?'':esc(c.materia)}</td><td>${REC[c.rec]||''}</td><td class="l">${esc(c.salon)}</td><td>${DIAS[c.dia]}</td><td>${TURNOS[c.turno].n}</td><td>${horaTxt(c)} <small>(${c.cant} h)</small></td><td class="noprint"><div style="display:flex;gap:4px;align-items:center;white-space:nowrap"><button data-e="${c.id}">Editar</button><button class="x" data-d="${c.id}" title="Eliminar">✕</button></div></td></tr>`).join('')+'</table>'
-    :'<span class="empty">Sin clases.</span>';
-  $('lista').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>editar(b.dataset.e));
-  $('lista').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{S.clases=S.clases.filter(c=>c.id!==b.dataset.d);guardar();render()});
-
-  // sugerencias
-  const uniq=k=>[...new Set(S.clases.map(c=>c[k]).filter(Boolean))];
-  $('dlDoc').innerHTML=docs.map(d=>`<option value="${esc(d)}">`).join('');
-  $('dlGru').innerHTML=uniq('grupo').map(d=>`<option value="${esc(d)}">`).join('');
-  $('dlMat').innerHTML=uniq('materia').map(d=>`<option value="${esc(d)}">`).join('');
-  $('cInf').value=S.inf;$('cCoc').value=S.coc;
-  if(!$('cSal').contains(document.activeElement))dibujarSalones();
-  $('dlSalon').innerHTML=S.salones.map(d=>`<option value="${esc(d.n)}">`).join('');
-  libres();vistas();
 }
 
-/* ---------- formulario ---------- */
+/* ----- disponibilidad ----- */
+function libres(){
+  const di=Number($('qDia').value),t=$('qHora').value?mins($('qHora').value):null;
+  if(t===null){$('qRes').innerHTML='<span class="empty">Elija una hora.</span>';return}
+  const act=S.clases.filter(c=>c.dia===di&&(([a,b])=>a<=t&&t<b)(intervalo(c)));
+  const nAlu=Number($('qAlu').value)||0;
+  let h='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">';
+  S.salones.filter(x=>x.n).forEach(sn=>{
+    const o=act.filter(c=>norm(salonDe(c))===norm(sn.n));
+    const ocup=new Set(o.map(c=>norm(c.grupo))).size,libre=sn.cant-ocup;
+    const cabe=!nAlu||!sn.cap||sn.cap>=nAlu;
+    const cls=libre<0?'bad':libre===0?'warn':cabe?'ok':'bad';
+    let est;
+    if(libre<0)est='Sobreocupado';
+    else if(libre===0)est=sn.cant>1?'Todos ocupados':'Ocupado';
+    else{est=sn.cant>1?libre+' libre(s) de '+sn.cant:'Libre';
+      if(nAlu&&sn.cap)est+=cabe?' · entran '+nAlu:' · pero no entran '+nAlu}
+    h+=`<div class="cell ${cls}" style="padding:10px;border-radius:10px"><b>${esc(sn.n)}</b><small>Capacidad: ${sn.cap||'sin dato'}</small>${est}${o.map(c=>`<small>${esc(c.grupo)} · ${esc(c.docente||'(sin docente)')}</small>`).join('')}</div>`;
+  });
+  if(!S.salones.some(x=>x.n))h+='<div class="cell empty" style="padding:10px">Cargue sus salones y espacios en «Configuración y datos» para ver cuáles están libres.</div>';
+  $('qRes').innerHTML=h+'</div>';
+}
+function ahora(){
+  const n=new Date(),d=n.getDay();
+  $('qDia').value=d>=1&&d<=5?d-1:0;
+  $('qHora').value=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+  libres();
+}
+
+/* ----- docentes ----- */
+function horasDe(cs){return {c:cs.filter(c=>c.tipo!=='coord').reduce((t,c)=>t+c.cant,0),k:cs.filter(c=>c.tipo==='coord').reduce((t,c)=>t+c.cant,0)}}
+const clasesDe=sel=>S.clases.filter(c=>sel===NONE?!norm(c.docente):norm(c.docente)===norm(sel));
+function renderDocentes(conf){
+  const docs=todosDocentes(),sinDoc=S.clases.filter(c=>!norm(c.docente));
+  if(docSel&&docSel!==NONE&&!docs.some(d=>norm(d)===norm(docSel)))docSel='';
+  if(docSel===NONE&&!sinDoc.length)docSel='';
+  let h='';
+  if(sinDoc.length)h+=`<button class="dItem ${docSel===NONE?'on':''}" data-d="${NONE}"><b>(sin docente)</b><small>${sinDoc.length} clase(s) sin asignar</small></button>`;
+  docs.forEach(d=>{
+    const cs=clasesDe(d),H=horasDe(cs),mal=cs.some(c=>conf.ids.has(c.id));
+    h+=`<button class="dItem ${norm(d)===norm(docSel)?'on':''}" data-d="${esc(d)}"><b>${esc(d)}</b>${mal?' ⚠️':''}<small>${H.c} h de clase · ${H.k} h de coord.</small></button>`;
+  });
+  $('listaDoc').innerHTML=h||'<span class="empty">Todavía no hay docentes. Agregue el primero arriba.</span>';
+  $('listaDoc').querySelectorAll('.dItem').forEach(b=>b.onclick=()=>{docSel=b.dataset.d;limpiarForm();render()});
+
+  // opciones de formulario
+  const cur=$('fDoc').value;
+  $('fDoc').innerHTML='<option value="">(sin docente)</option>'+docs.map(d=>`<option>${esc(d)}</option>`).join('');
+  $('fDoc').value=editId?cur:(docSel===NONE?'':docSel);
+  const lg=$('fRec').value;
+  $('fRec').innerHTML='<option value="">(el salón de su grupo)</option>'+S.salones.filter(x=>x.n).map(x=>`<option value="${esc(x.n)}">${esc(x.n)}</option>`).join('');
+  $('fRec').value=lg;
+  $('dlGru').innerHTML=S.grupos.map(g=>`<option value="${esc(g.n)}">`).join('');
+  $('dlMat').innerHTML=[...new Set(S.clases.map(c=>c.materia).filter(Boolean))].map(m=>`<option value="${esc(m)}">`).join('');
+
+  // panel
+  if(!docSel){
+    $('docHead').innerHTML='<h2>Horarios del docente</h2><p class="hint" style="margin:0">Elija un docente de la lista, o agregue uno nuevo, para cargar sus horarios y grupos.</p>';
+    $('docForm').hidden=true;$('tablaClases').innerHTML='';return;
+  }
+  $('docForm').hidden=false;
+  const cs=clasesDe(docSel),H=horasDe(cs);
+  const titulo=docSel===NONE?'Clases sin docente asignado':esc(docSel);
+  $('docHead').innerHTML=`<div class="row c" style="justify-content:space-between"><h2 style="margin:0">${titulo}</h2>`+
+    (docSel===NONE?'':`<div class="row c"><input id="rnDoc" value="${esc(docSel)}" style="width:210px" aria-label="Nombre del docente"><button class="sm" id="bRn">Renombrar</button><button class="sm danger" id="bDelDoc">Eliminar docente</button></div>`)+'</div>'+
+    `<div class="chips" style="margin-top:12px"><span class="ok"><b>${H.c}</b> h de clase</span><span class="co"><b>${H.k}</b> h de coordinación</span><span style="background:#ede9fe;color:#4c1d95"><b>${H.c+H.k}</b> h en total por semana</span></div>`;
+  if(docSel!==NONE){
+    $('bRn').onclick=()=>{
+      const nv=$('rnDoc').value.trim();if(!nv||nv===docSel)return;
+      S.clases.forEach(c=>{if(norm(c.docente)===norm(docSel))c.docente=nv});
+      S.docentes=S.docentes.filter(d=>norm(d)!==norm(docSel));S.docentes.push(nv);
+      docSel=nv;guardar();render();aviso('✔ Docente renombrado',true);
+    };
+    $('bDelDoc').onclick=e=>confirmar(e.target,()=>{
+      S.clases=S.clases.filter(c=>norm(c.docente)!==norm(docSel));
+      S.docentes=S.docentes.filter(d=>norm(d)!==norm(docSel));
+      docSel='';limpiarForm();guardar();render();aviso('Docente eliminado con sus horarios',true);
+    },'¿Seguro? Borra sus horarios');
+  }
+  const ord=cs.slice().sort((a,b)=>a.dia-b.dia||intervalo(a)[0]-intervalo(b)[0]);
+  $('tablaClases').innerHTML=ord.length?'<table><tr><th class="l">Tipo / grupo</th><th class="l">Materia</th><th>Lugar</th><th>Día</th><th>Turno</th><th>Horario</th><th></th></tr>'+
+    ord.map(c=>`<tr class="${conf.ids.has(c.id)?'conf':''} ${c.id===flashId?'flash':''}"><td class="l">${c.tipo==='coord'?'<span class="co" style="padding:1px 8px;border-radius:6px">Coordinación</span>':esc(c.grupo)}</td><td class="l w">${esc(c.tipo==='coord'&&c.materia==='Coordinación'?'':c.materia)}</td><td>${esc(lugar(c))||'<span class="empty">—</span>'}</td><td>${DIAS[c.dia]}</td><td>${TURNOS[c.turno].n}</td><td>${horaTxt(c)} <small>(${c.cant} h)</small></td><td><div style="display:flex;gap:4px;align-items:center"><button class="sm" data-e="${c.id}">Editar</button><button class="x" data-q="${c.id}" title="Eliminar">✕</button></div></td></tr>`).join('')+'</table>'
+    :'<span class="empty">Aún no tiene horarios cargados.</span>';
+  $('tablaClases').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>editar(b.dataset.e));
+  $('tablaClases').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{S.clases=S.clases.filter(c=>c.id!==b.dataset.q);guardar();render()});
+}
+$('bNDoc').onclick=()=>{
+  const n=$('nDoc').value.trim();if(!n)return;
+  if(todosDocentes().some(d=>norm(d)===norm(n))){docSel=todosDocentes().find(d=>norm(d)===norm(n));aviso('Ese docente ya existe: se abrió su ficha.',true)}
+  else{S.docentes.push(n);docSel=n;aviso('✔ Docente agregado. Ahora cargue sus horarios.',true)}
+  $('nDoc').value='';limpiarForm();guardar();render();
+};
+$('nDoc').addEventListener('keydown',e=>{if(e.key==='Enter')$('bNDoc').click()});
+
+/* ----- formulario de horarios ----- */
 function llenarHoras(){
-  const t=TURNOS[$('fTur').value];
-  const act=$('fDes').value;
+  const t=TURNOS[$('fTur').value],act=$('fDes').value;
   $('fDes').innerHTML=t.h.map((x,i)=>`<option value="${i+1}">${i+1}ª (${x})</option>`).join('');
   if(act)$('fDes').value=act;
   llenarCant();
 }
 function llenarCant(){
-  const max=9-Number($('fDes').value||1), act=$('fCan').value||1;
+  const max=9-Number($('fDes').value||1),act=$('fCan').value||1;
   $('fCan').innerHTML=Array.from({length:max},(_,i)=>`<option>${i+1}</option>`).join('');
   $('fCan').value=Math.min(act,max);
 }
 function togTipo(){
   const co=$('fTip').value==='coord';
-  ['fRec','fSalon','fAlu','fGru'].forEach(i=>{$(i).disabled=co;if(co)$(i).value=''});
-  $('fMat').placeholder=co?'(opcional) ej. Coordinación':'';
+  ['fRec','fGru'].forEach(i=>{$(i).disabled=co;if(co)$(i).value=''});
+  $('fMat').placeholder=co?'(opcional) ej. Coordinación':'ej. Programación';
 }
-$('fTip').onchange=togTipo;
-function limpiarForm(){
-  editId=null;$('fTip').value='clase';togTipo();['fDoc','fGru','fMat'].forEach(i=>$(i).value='');$('fRec').value='';$('fSalon').value='';$('fAlu').value='';
-  $('bAdd').textContent='Agregar';$('bCan').hidden=true;$('tForm').textContent='Agregar clase';
+function limpiarForm(todo=true){
+  editId=null;$('fGru').value='';$('fMat').value='';
+  if(todo){$('fTip').value='clase';$('fRec').value=''}
+  togTipo();
+  $('bAdd').textContent='Agregar horario';$('bCan').hidden=true;$('tForm').textContent='Agregar horario';
 }
 function editar(id){
   const c=S.clases.find(x=>x.id===id);if(!c)return;
-  editId=id;$('fTip').value=c.tipo||'clase';togTipo();$('fDoc').value=c.docente;$('fGru').value=c.grupo;$('fMat').value=c.materia;
+  docSel=norm(c.docente)?todosDocentes().find(d=>norm(d)===norm(c.docente)):NONE;
+  editId=id;render();
+  $('fTip').value=c.tipo||'clase';togTipo();
+  $('fGru').value=c.grupo||'';$('fMat').value=c.materia||'';
   $('fDia').value=c.dia;$('fTur').value=c.turno;llenarHoras();$('fDes').value=c.desde;llenarCant();$('fCan').value=c.cant;
-  $('fRec').value=c.rec;$('fSalon').value=c.salon;$('fAlu').value=c.alu||'';$('bAdd').textContent='Guardar cambios';$('bCan').hidden=false;$('tForm').textContent='Editar clase';
-  showTab('clases');
+  $('fRec').value=c.lugar||'';$('fDoc').value=c.docente||'';
+  $('bAdd').textContent='Guardar cambios';$('bCan').hidden=false;$('tForm').textContent='Editar horario';
+  showTab('docentes');$('docForm').scrollIntoView({behavior:'smooth',block:'center'});
 }
-let msgT=null;
-function aviso(t,ok){const m=$('msg');m.style.color=ok?'#166534':'#b91c1c';m.style.padding=t?'10px 16px':'0';m.textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>{m.textContent='';m.style.padding='0'},6000)}
-let flashId=null;
+$('fTip').onchange=togTipo;$('fTur').onchange=llenarHoras;$('fDes').onchange=llenarCant;
+$('bCan').onclick=()=>{limpiarForm();render()};
 $('bAdd').onclick=()=>{
   try{
     const c={id:editId||('c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)),
       docente:$('fDoc').value.trim(),grupo:$('fGru').value.trim(),materia:$('fMat').value.trim(),
       dia:Number($('fDia').value),turno:$('fTur').value,desde:Number($('fDes').value),cant:Number($('fCan').value),
-      rec:$('fRec').value,salon:$('fSalon').value.trim(),alu:Number($('fAlu').value)||0,tipo:$('fTip').value};
-    if(c.tipo==='coord'){c.rec='';c.salon='';c.alu=0;c.grupo='';if(!c.materia)c.materia='Coordinación'}
+      lugar:$('fRec').value,tipo:$('fTip').value};
+    if(c.tipo==='coord'){c.lugar='';c.grupo='';if(!c.materia)c.materia='Coordinación'}
+    else if(!c.grupo){aviso('Falta indicar el grupo de la clase.',false);return}
     const edit=!!editId;
-    if(edit){
-      if(!S.clases.some(x=>x.id===editId))throw new Error('No se encontró la clase que se estaba editando.');
-      S.clases=S.clases.map(x=>x.id===editId?c:x);
-    }else S.clases.push(c);
-    turnoVer=c.turno;flashId=c.id;
-    limpiarForm();guardar();render();
-    aviso('✔ '+(edit?'Cambios guardados':'Clase agregada')+': '+(c.docente||'(sin docente)')+' — '+DIAS[c.dia]+' '+horaTxt(c)+(c.rec?' · '+REC[c.rec]:'')+'. Se resalta en la lista.',true);
-    const row=document.querySelector('tr.flash');if(row)row.scrollIntoView({behavior:'smooth',block:'center'});
+    if(edit){if(!S.clases.some(x=>x.id===editId))throw new Error('No se encontró la clase que se estaba editando.');S.clases=S.clases.map(x=>x.id===editId?c:x)}
+    else S.clases.push(c);
+    if(c.grupo)asegurarGrupo(c.grupo);
+    if(c.docente&&!todosDocentes().some(d=>norm(d)===norm(c.docente)))S.docentes.push(c.docente);
+    flashId=c.id;turnoVer=c.turno;
+    limpiarForm(edit);guardar();render();
+    aviso('✔ '+(edit?'Cambios guardados':'Horario agregado')+': '+(c.tipo==='coord'?'Coordinación':c.grupo)+' — '+DIAS[c.dia]+' '+horaTxt(c)+(lugar(c)?' · '+lugar(c):''),true);
   }catch(e){aviso('No se pudo guardar: '+(e&&e.message||e),false)}
 };
-$('bCan').onclick=limpiarForm;
-$('fTur').onchange=llenarHoras;$('fDes').onchange=llenarCant;
-$('fFil').onchange=render;
-$('cInf').onchange=()=>{S.inf=Math.max(1,Number($('cInf').value)||1);guardar();render()};
-$('cCoc').onchange=()=>{S.coc=Math.max(1,Number($('cCoc').value)||1);guardar();render()};
+
+/* ----- grupos ----- */
+function opcionesSalon(sel){return '<option value="">(sin salón)</option>'+S.salones.filter(s=>s.n).map(s=>`<option value="${esc(s.n)}" ${norm(s.n)===norm(sel)?'selected':''}>${esc(s.n)}${s.cap?' ('+s.cap+')':''}</option>`).join('')+((sel&&!S.salones.some(s=>norm(s.n)===norm(sel)))?`<option value="${esc(sel)}" selected>${esc(sel)}</option>`:'')}
+function renderGrupos(){
+  $('nGru').textContent=S.grupos.length;
+  const cur=$('gS').value;$('gS').innerHTML=opcionesSalon(cur);
+  const gs=S.grupos.map((g,i)=>({g,i})).sort((a,b)=>a.g.n.localeCompare(b.g.n,'es'));
+  $('listaGru').innerHTML=gs.length?'<table><tr><th class="l">Grupo</th><th>Alumnos (aprox.)</th><th>Salón asignado</th><th>Capacidad</th><th>Clases</th><th></th></tr>'+
+    gs.map(({g,i})=>{const cp=capSalon(g.salon),mal=cp&&g.alu>cp,n=S.clases.filter(c=>c.tipo!=='coord'&&norm(c.grupo)===norm(g.n)).length;
+      return `<tr><td class="l"><input data-i="${i}" data-f="n" value="${esc(g.n)}" aria-label="Nombre del grupo"></td><td><input data-i="${i}" data-f="alu" type="number" min="0" max="200" value="${g.alu||''}" style="width:110px" aria-label="Alumnos"></td><td><select data-i="${i}" data-f="salon" aria-label="Salón">${opcionesSalon(g.salon)}</select></td><td class="${mal?'bad':''}">${cp?cp+(mal?' ⚠️ no alcanza':''):'<span class="empty">—</span>'}</td><td>${n}</td><td><button class="x" data-q="${i}" title="Eliminar grupo">✕</button></td></tr>`}).join('')+'</table>'
+    :'<span class="empty">Todavía no hay grupos. Se crean solos al cargar horarios, o agréguelos arriba.</span>';
+  $('listaGru').querySelectorAll('[data-f]').forEach(el=>el.onchange=()=>{
+    const g=S.grupos[el.dataset.i],f=el.dataset.f;
+    if(f==='n'){const nv=el.value.trim();if(!nv){el.value=g.n;return}
+      if(S.grupos.some((x,j)=>j!=el.dataset.i&&norm(x.n)===norm(nv))){aviso('Ya existe un grupo con ese nombre.',false);el.value=g.n;return}
+      S.clases.forEach(c=>{if(norm(c.grupo)===norm(g.n))c.grupo=nv});g.n=nv}
+    else if(f==='alu')g.alu=Number(el.value)||0;
+    else g.salon=el.value;
+    guardar();setTimeout(render,0);
+  });
+  $('listaGru').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>confirmar(b,()=>{S.grupos.splice(b.dataset.q,1);guardar();render()},'¿Seguro?'));
+}
+$('bAddG').onclick=()=>{
+  const n=$('gN').value.trim();if(!n){aviso('Falta el nombre del grupo.',false);return}
+  if(grupoDe(n)){aviso('Ese grupo ya existe.',false);return}
+  S.grupos.push({n,alu:Number($('gA').value)||0,salon:$('gS').value});
+  $('gN').value='';$('gA').value='';guardar();render();aviso('✔ Grupo agregado',true);
+};
+$('gN').addEventListener('keydown',e=>{if(e.key==='Enter')$('bAddG').click()});
+
+/* ----- configuración ----- */
 function dibujarSalones(){
-  $('cSal').innerHTML=S.salones.map((x,i)=>`<div class="row"><input data-i="${i}" data-f="n" value="${esc(x.n)}" placeholder="Nombre" style="flex:1"><input data-i="${i}" data-f="cap" type="number" min="0" value="${x.cap||''}" placeholder="Capacidad" style="width:110px"><button class="x" data-q="${i}" title="Quitar">✕</button></div>`).join('')||'<span class="empty">Sin salones cargados.</span>';
-  $('cSal').querySelectorAll('input').forEach(inp=>inp.oninput=()=>{const x=S.salones[inp.dataset.i];x[inp.dataset.f]=inp.dataset.f==='cap'?Number(inp.value)||0:inp.value;guardar();libres();$('dlSalon').innerHTML=S.salones.map(d=>`<option value="${esc(d.n)}">`).join('')});
+  $('cSal').innerHTML=(S.salones.length?'<div class="row c" style="font-size:13px;color:var(--mut);font-weight:500"><span style="flex:1">Nombre</span><span style="width:130px">Capacidad (alumnos)</span><span style="width:130px">Cantidad de ambientes</span><span style="width:40px"></span></div>':'')+
+    S.salones.map((x,i)=>`<div class="row c"><input data-i="${i}" data-f="n" value="${esc(x.n)}" placeholder="Ej.: Salón 1, Cocina" style="flex:1" aria-label="Nombre"><input data-i="${i}" data-f="cap" type="number" min="0" value="${x.cap||''}" placeholder="ej. 30" style="width:130px" aria-label="Capacidad"><input data-i="${i}" data-f="cant" type="number" min="1" max="20" value="${x.cant||1}" style="width:130px" aria-label="Cantidad de ambientes"><button class="x" data-q="${i}" title="Quitar" style="width:40px">✕</button></div>`).join('')||'<span class="empty">Sin salones cargados.</span>';
+  $('cSal').querySelectorAll('input').forEach(inp=>inp.oninput=()=>{const x=S.salones[inp.dataset.i],f=inp.dataset.f;x[f]=f==='n'?inp.value:(f==='cant'?Math.max(1,Number(inp.value)||1):Number(inp.value)||0);guardar();libres();renderGrupos();renderRecursos()});
   $('cSal').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{S.salones.splice(b.dataset.q,1);guardar();render()});
 }
-$('bSal').onclick=()=>{S.salones.push({n:'',cap:0});guardar();dibujarSalones();const f=$('cSal').querySelectorAll('input[data-f=n]');f[f.length-1].focus()};
+function renderConfig(){
+  if(!$('cSal').contains(document.activeElement))dibujarSalones();
+}
+$('bSal').onclick=()=>{S.salones.push({n:'',cap:0,cant:1});guardar();dibujarSalones();const f=$('cSal').querySelectorAll('input[data-f=n]');f[f.length-1].focus()};
+
+/* ----- vistas de horarios ----- */
+function vistas(conf){
+  $('tabVis').querySelectorAll('button').forEach(b=>{b.className=b.dataset.v===visVer?'on':'';b.onclick=()=>{visVer=b.dataset.v;render()}});
+  const dias=`<label>Día<select id="vD">${DIAS.map((d,i)=>`<option value="${i}" ${i===vDia?'selected':''}>${d}</option>`).join('')}</select></label>`;
+  const docs=todosDocentes();
+  if(visVer==='dia'){
+    $('vCtl').innerHTML=dias+`<label>Turno<select id="vT">${Object.entries(TURNOS).map(([k,t])=>`<option value="${k}" ${k===vTur?'selected':''}>${t.n}</option>`).join('')}</select></label>`;
+    const T=TURNOS[vTur],cs=S.clases.filter(c=>c.dia===vDia&&c.turno===vTur);
+    const mats=matsDe(cs);
+    const gk=c=>c.tipo==='coord'?'Coord. '+(c.docente||'sin docente'):(c.grupo||'(sin grupo)');
+    const grupos=[...new Set(S.clases.filter(c=>c.turno===vTur&&c.tipo!=='coord').map(c=>c.grupo||'(sin grupo)').concat(cs.map(gk)))].sort((a,b)=>a.localeCompare(b,'es'));
+    if(!grupos.length)$('vOut').innerHTML='<span class="empty">No hay clases cargadas en este turno.</span>';
+    else{
+      let h='<table><tr><th>Grupo</th>'+T.h.map((x,i)=>`<th>${i+1}ª<small>${x}</small></th>`).join('')+'</tr>';
+      grupos.forEach(g=>{
+        const G=grupoDe(g),sub=G?`${G.salon?esc(G.salon):'sin salón'}${G.alu?' · '+G.alu+' al.':''}`:'';
+        h+=`<tr><th class="l">${esc(g)}${sub?`<small>${sub}</small>`:''}</th>`;
+        for(let i=0;i<8;i++){
+          const act=cs.filter(c=>gk(c)===g&&c.desde-1<=i&&i<c.desde-1+c.cant);
+          const sty=act.length===1&&act[0].tipo!=='coord'?colorMat(mats,act[0].materia):'';
+          h+=act.length?`<td class="cell ${act.length>1?'bad':act[0].tipo==='coord'?'co':''}" style="${sty}">${act.map(celda).join(SEP)}</td>`:'<td class="cell empty">—</td>';
+        }
+        h+='</tr>';
+      });
+      $('vOut').innerHTML=h+'</table><div class="legend">'+leyendaMat(cs,mats)+'<span class="co">Coordinación</span><span class="bad">Dos clases del mismo grupo a la vez</span></div>';
+    }
+    $('vD').onchange=e=>{vDia=Number(e.target.value);render()};$('vT').onchange=e=>{vTur=e.target.value;render()};
+  }else if(visVer==='doc'){
+    if(!docs.includes(vDoc))vDoc=docs[0]||'';
+    $('vCtl').innerHTML=`<label>Docente<select id="vP">${docs.map(d=>`<option ${d===vDoc?'selected':''}>${esc(d)}</option>`).join('')}</select></label>`;
+    if(!vDoc){$('vOut').innerHTML='<span class="empty">Aún no hay docentes cargados.</span>';return}
+    const cs=S.clases.filter(c=>norm(c.docente)===norm(vDoc));
+    const mal=new Set(),pares=[];
+    cs.forEach((a,i)=>cs.slice(i+1).forEach(b=>{if(a.dia===b.dia&&solapa(intervalo(a),intervalo(b))){mal.add(a.id);mal.add(b.id);pares.push([a,b])}}));
+    const H=horasDe(cs);
+    let h=pares.length?pares.map(([a,b])=>`<div class="alert"><b>${DIAS[a.dia]}</b>: ${esc(nomG(a))} (${horaTxt(a)}) se superpone con ${esc(nomG(b))} (${horaTxt(b)}).</div>`).join(''):'<div class="good">✔ '+esc(vDoc)+' no tiene dos clases o coordinaciones en el mismo día y horario.</div>';
+    h+=`<div class="chips" style="margin:12px 0"><span class="ok"><b>${H.c}</b> h de clase</span><span class="co"><b>${H.k}</b> h de coordinación</span><span style="background:#ede9fe;color:#4c1d95"><b>${H.c+H.k}</b> h en total por semana</span></div>`;
+    const mats=matsDe(cs);
+    Object.entries(TURNOS).forEach(([k,T])=>{
+      const ct=cs.filter(c=>c.turno===k);if(!ct.length)return;
+      h+=`<h3 style="font-size:14px;margin:14px 0 6px">${T.n}</h3><table><tr><th>Hora</th>${DIAS.map(d=>`<th>${d}</th>`).join('')}</tr>`;
+      T.h.forEach((x,i)=>{
+        h+=`<tr><th class="l">${i+1}ª<small>${x}</small></th>`;
+        DIAS.forEach((d,di)=>{
+          const act=ct.filter(c=>c.dia===di&&c.desde-1<=i&&i<c.desde-1+c.cant);
+          const bad=act.length>1||act.some(c=>mal.has(c.id));
+          const sty=!bad&&act.length===1&&act[0].tipo!=='coord'?colorMat(mats,act[0].materia):'';
+          h+=act.length?`<td class="cell ${bad?'bad':act.every(c=>c.tipo==='coord')?'co':''}" style="${sty}">${act.map(c=>`<b style="font-size:13px">${esc(nomG(c))}</b><small>${esc(c.tipo==='coord'?'':c.materia)}</small><small>📍 ${lugar(c)?esc(lugar(c)):(c.tipo==='coord'?'—':'<i>sin asignar</i>')}</small>`).join(SEP)}</td>`:'<td class="cell empty">—</td>';
+        });
+        h+='</tr>';
+      });
+      h+='</table>';
+    });
+    $('vOut').innerHTML=h+'<div class="legend">'+leyendaMat(cs,mats)+'<span class="co">Coordinación</span><span class="bad">Superposición</span></div>';
+    $('vP').onchange=e=>{vDoc=e.target.value;render()};
+  }else{
+    $('vCtl').innerHTML=`<label>Filtrar docente<select id="vF"><option value="">Todos</option><option value="${NONE}" ${vFil===NONE?'selected':''}>(sin docente)</option>${docs.map(d=>`<option ${d===vFil?'selected':''}>${esc(d)}</option>`).join('')}</select></label>`;
+    const ls=S.clases.filter(c=>!vFil||(vFil===NONE?!norm(c.docente):norm(c.docente)===norm(vFil)))
+      .sort((a,b)=>(a.docente||'').localeCompare(b.docente||'','es')||a.dia-b.dia||intervalo(a)[0]-intervalo(b)[0]);
+    $('vOut').innerHTML=`<p class="hint" style="margin:0 0 8px">${ls.length} clase(s). Use «Editar» para asignar docente, lugar u horario.</p><div id="listaAll">`+(ls.length?'<table><tr><th class="l">Docente</th><th class="l">Grupo</th><th class="l">Materia</th><th>Lugar</th><th>Día</th><th>Turno</th><th>Horario</th><th></th></tr>'+
+      ls.map(c=>`<tr class="${conf.ids.has(c.id)?'conf':''}"><td class="l">${esc(c.docente)||'<span class="empty">(sin docente)</span>'}</td><td class="l">${c.tipo==='coord'?'<span class="co" style="padding:1px 8px;border-radius:6px">Coordinación</span>':esc(c.grupo)}</td><td class="l w">${esc(c.tipo==='coord'&&c.materia==='Coordinación'?'':c.materia)}</td><td>${esc(lugar(c))||'<span class="empty">—</span>'}</td><td>${DIAS[c.dia]}</td><td>${TURNOS[c.turno].n}</td><td>${horaTxt(c)} <small>(${c.cant} h)</small></td><td><button class="sm" data-e="${c.id}">Editar</button></td></tr>`).join('')+'</table>':'<span class="empty">Sin clases.</span>')+'</div>';
+    $('vF').onchange=e=>{vFil=e.target.value;render()};
+    $('vOut').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>editar(b.dataset.e));
+  }
+}
+
+/* ---------- archivos ---------- */
+function descargar(nombre,txt,tipo){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:tipo}));a.download=nombre;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+$('bExp').onclick=()=>descargar('armahorarios.json',JSON.stringify(S,null,1),'application/json');
+$('bImp').onclick=()=>$('file').click();
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.clases))throw 0;S=migrar(d);guardar();docSel='';render();aviso('✔ Archivo abierto',true)}catch(x){alert('El archivo no es válido.')}};r.readAsText(f);e.target.value=''};
+$('bCsv').onclick=()=>{
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const rows=[['Tipo','Docente','Grupo','Materia','Día','Turno','Horario','Horas','Lugar','Alumnos']].concat(
+    S.clases.map(c=>{const g=grupoDe(c.grupo);return [c.tipo==='coord'?'Coordinación':'Clase',c.docente,c.grupo,c.materia,DIAS[c.dia],TURNOS[c.turno].n,horaTxt(c),c.cant,salonDe(c),g?g.alu||'':'']}));
+  descargar('armahorarios.csv','﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv');
+};
+$('bClr').onclick=e=>confirmar(e.target,()=>{S.clases=[];S.docentes=[];S.grupos=[];docSel='';limpiarForm();guardar();render();aviso('Se vació todo',true)},'¿Seguro? Borra todo');
+$('bEj').onclick=()=>{
+  const m=(docente,grupo,materia,dia,turno,desde,cant,lugar)=>({id:'e'+Math.random().toString(36).slice(2,8),docente,grupo,materia,dia,turno,desde,cant,lugar,tipo:'clase'});
+  S.clases=S.clases.concat([
+    m('Docente A','2ºMA','Programación Avanzada',2,'vesp',3,2,'Sala de informática'),
+    m('Docente B','3ºMB','Programación Full Stack',2,'vesp',3,2,'Sala de informática'),
+    m('Docente C','2ºMA','Redes Informáticas',2,'vesp',4,1,'Sala de informática'),
+    m('Docente D','3ºA','Cocina profesional',2,'vesp',3,2,'Cocina'),
+    m('Docente E','2ºDA','Cocina profesional',2,'vesp',4,1,'Cocina'),
+    m('Docente F','7ºA','Tecnología',2,'vesp',3,2,'')]);
+  if(!S.salones.length)S.salones=[{n:'Sala de informática',cap:30,cant:2},{n:'Cocina',cap:20,cant:1},{n:'Salón 1',cap:30,cant:1},{n:'Salón 2',cap:24,cant:1}];
+  ['2ºMA','3ºMB','3ºA','2ºDA','7ºA'].forEach(asegurarGrupo);
+  const g=grupoDe('7ºA');if(g&&!g.salon){g.salon='Salón 1';g.alu=28}
+  guardar();render();
+};
 
 /* ---------- importar Excel de horarios ---------- */
 function cargarXLSX(){
@@ -387,32 +686,30 @@ function cargarXLSX(){
 function leerExcel(wb){
   const out=[];
   wb.SheetNames.forEach(nom=>{
-    const N=norm(nom), turno=N.includes('noct')?'noct':N.includes('vesp')?'vesp':N.includes('matut')?'mat':null;
+    const N=norm(nom),turno=N.includes('noct')?'noct':N.includes('vesp')?'vesp':N.includes('matut')?'mat':null;
     if(!turno)return;
-    const ws=wb.Sheets[nom]; if(!ws['!ref'])return;
-    const R=XLSX.utils.decode_range(ws['!ref']), merges=ws['!merges']||[];
+    const ws=wb.Sheets[nom];if(!ws['!ref'])return;
+    const R=XLSX.utils.decode_range(ws['!ref']),merges=ws['!merges']||[];
     const val=(r,c)=>{const x=ws[XLSX.utils.encode_cell({r,c})];return x&&x.v!=null?String(x.v).trim():''};
-    let dia=-1; const filas=[];
+    let dia=-1;const filas=[];
     for(let r=R.s.r;r<=R.e.r;r++){
-      const a=norm(val(r,0)), di=DIAS.findIndex(d=>norm(d)===a);
+      const a=norm(val(r,0)),di=DIAS.findIndex(d=>norm(d)===a);
       if(di>=0){dia=di;continue}
       if(dia<0||a==='tipo de curso')continue;
-      const D=val(r,3), ori=val(r,4), tipo=val(r,0);
+      const D=val(r,3),ori=val(r,4),tipo=val(r,0);
       if(!D&&!ori)continue;
       filas.push({r,dia,D,ori,tipo});
     }
-    // Filas sin grupo escrito: se toma el grupo de otra fila de la misma orientación (ej. FA1)
     const porOri={};
     filas.forEach(f=>{if(f.D&&f.ori&&!porOri[f.ori]&&/\d/.test(f.D))porOri[f.ori]=f.D});
     filas.forEach(f=>{if(!f.D&&f.ori&&porOri[f.ori])f.D=porOri[f.ori]});
     filas.forEach(f=>{if(!f.D)f.D=f.tipo||f.ori});
     filas.forEach(f=>{
-      const grupo=f.D;
       for(let c=5;c<=12;c++){
-        const m=val(f.r,c); if(!m)continue;
+        const m=val(f.r,c);if(!m)continue;
         const mg=merges.find(x=>x.s.r===f.r&&x.s.c===c);
         const cant=mg?Math.min(mg.e.c-c+1,13-c):1;
-        out.push({id:'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),docente:'',grupo,materia:m.replace(/\s+/g,' '),dia:f.dia,turno,desde:c-4,cant,rec:'',salon:'',alu:0,tipo:'clase'});
+        out.push({id:'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),docente:'',grupo:f.D,materia:m.replace(/\s+/g,' '),dia:f.dia,turno,desde:c-4,cant,lugar:'',tipo:'clase'});
       }
     });
   });
@@ -420,141 +717,25 @@ function leerExcel(wb){
 }
 $('bXls').onclick=()=>$('fileX').click();
 $('fileX').onchange=async e=>{
-  const f=e.target.files[0]; e.target.value=''; if(!f)return;
+  const f=e.target.files[0];e.target.value='';if(!f)return;
   try{
     await cargarXLSX();
     const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
     const nuevas=leerExcel(wb);
     if(!nuevas.length){alert('No se encontraron clases en el Excel.');return}
     if(S.clases.length&&confirm('Ya hay clases cargadas.\n\nAceptar = reemplazarlas por las del Excel\nCancelar = agregar las del Excel a las actuales'))S.clases=[];
-    S.clases=S.clases.concat(nuevas);guardar();render();
-    alert('Se importaron '+nuevas.length+' clases. Ahora asigne docente, recurso y salón a cada una con «Editar».');
+    S.clases=S.clases.concat(nuevas);
+    nuevas.forEach(c=>asegurarGrupo(c.grupo));
+    guardar();docSel=NONE;limpiarForm();render();showTab('docentes');
+    aviso('✔ Se importaron '+nuevas.length+' clases. Asigne el docente a cada una con «Editar».',true);
   }catch(err){alert(err.message||'No se pudo leer el archivo.')}
 };
 
-/* ---------- consulta de libres ---------- */
-function libres(){
-  const di=Number($('qDia').value), t=$('qHora').value?mins($('qHora').value):null;
-  if(t===null){$('qRes').innerHTML='<span class="empty">Elija una hora.</span>';return}
-  const act=S.clases.filter(c=>c.dia===di&&(([a,b])=>a<=t&&t<b)(intervalo(c)));
-  const quien=c=>`${esc(c.docente)} · ${esc(c.grupo)}`;
-  let h='<div class="grid3" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px">';
-  Object.entries(REC).forEach(([k,n])=>{
-    const o=act.filter(c=>c.rec===k), libre=cap(k)-o.length;
-    h+=`<div class="cell ${libre>0?'ok':libre===0?'warn':'bad'}" style="padding:8px;border-radius:8px"><b>${n}</b>${libre>0?libre+' libre(s) de '+cap(k):libre===0?'Ocupada':'Sobreocupada'}${o.map(c=>`<small>${quien(c)}</small>`).join('')}</div>`;
-  });
-  const nAlu=Number($('qAlu').value)||0;
-  S.salones.filter(x=>x.n).forEach(sn=>{
-    const o=act.filter(c=>c.salon&&norm(c.salon)===norm(sn.n));
-    const cabe=!nAlu||!sn.cap||sn.cap>=nAlu;
-    const cls=o.length?'warn':cabe?'ok':'bad';
-    const est=o.length?'Ocupado':nAlu&&!cabe?'Libre, pero no entran '+nAlu:(nAlu&&sn.cap?'Libre, entran '+nAlu:'Libre');
-    h+=`<div class="cell ${cls}" style="padding:8px;border-radius:8px"><b>${esc(sn.n)}</b><small>Capacidad: ${sn.cap||'sin dato'}</small>${est}${o.map(c=>`<small>${quien(c)}</small>`).join('')}</div>`;
-  });
-  if(!S.salones.length)h+='<div class="cell empty" style="padding:8px">Cargue sus salones en Configuración para ver cuáles están libres.</div>';
-  $('qRes').innerHTML=h+'</div>';
-}
-// Un color por materia (24 colores); el rojo queda reservado para los conflictos
-const PAL=['#bfdbfe','#ddd6fe','#fed7aa','#a5f3fc','#f5d0fe','#fef08a','#d9f99d','#a7f3d0','#e7d3bf','#fbcfe8','#99f6e4','#cbd5e1',
-           '#93c5fd','#c4b5fd','#fdba74','#67e8f9','#f0abfc','#fde047','#bef264','#6ee7b7','#d4b896','#f9a8d4','#5eead4','#94a3b8'];
-const matsDe=cs=>[...new Set(cs.filter(c=>c.tipo!=='coord'&&norm(c.materia||'')).map(c=>norm(c.materia)))].sort();
-const colorMat=(lista,m)=>{const i=lista.indexOf(norm(m||''));return i<0?'background:#f3f4f6;color:#4b5563':`background:${PAL[i%PAL.length]};color:#1f2937`};
-const leyendaMat=(cs,lista)=>{const v={};cs.filter(c=>c.tipo!=='coord'&&norm(c.materia||'')).forEach(c=>{v[norm(c.materia)]=c.materia.trim()});
-  return lista.map(k=>`<span style="${colorMat(lista,k)}">${esc(v[k])}</span>`).join('')};
-const nomG=c=>c.tipo==='coord'?'Coordinación':c.grupo;
-const lugar=c=>[c.salon,REC[c.rec]].filter(Boolean).join(' · ');
-const celda=c=>`<b style="font-size:12px">${esc(c.materia||'—')}</b><small>${esc(c.docente)}</small>${lugar(c)?`<small>📍 ${esc(lugar(c))}</small>`:''}`;
-function vistas(){
-  $('tabVis').querySelectorAll('button').forEach(b=>{b.className=b.dataset.v===visVer?'on':'';b.onclick=()=>{visVer=b.dataset.v;render()}});
-  const dias=`<label>Día<select id="vD">${DIAS.map((d,i)=>`<option value="${i}" ${i===vDia?'selected':''}>${d}</option>`).join('')}</select></label>`;
-  if(visVer==='dia'){
-    $('vCtl').innerHTML=dias+`<label>Turno<select id="vT">${Object.entries(TURNOS).map(([k,t])=>`<option value="${k}" ${k===vTur?'selected':''}>${t.n}</option>`).join('')}</select></label>`;
-    const T=TURNOS[vTur], cs=S.clases.filter(c=>c.dia===vDia&&c.turno===vTur);
-    const gk=c=>c.tipo==='coord'?'Coord. '+(c.docente||'sin docente'):(c.grupo||'(sin grupo)');
-    const mats=matsDe(cs);
-    const grupos=[...new Set(S.clases.filter(c=>c.turno===vTur&&c.tipo!=='coord').map(c=>c.grupo||'(sin grupo)').concat(cs.map(gk)))].sort((a,b)=>a.localeCompare(b,'es'));
-    if(!grupos.length){$('vOut').innerHTML='<span class="empty">No hay clases cargadas para '+DIAS[vDia]+' en este turno.</span>'}
-    else{
-      let h='<table><tr><th>Grupo</th>'+T.h.map((x,i)=>`<th>${i+1}ª<br><small>${x}</small></th>`).join('')+'</tr>';
-      grupos.forEach(g=>{
-        h+=`<tr><th class="l">${esc(g)}</th>`;
-        for(let i=0;i<8;i++){
-          const act=cs.filter(c=>gk(c)===g&&c.desde-1<=i&&i<c.desde-1+c.cant);
-          h+=act.length?`<td class="cell ${act.length>1?'bad':act[0].tipo==='coord'?'co':''}" style="${act.length===1&&act[0].tipo!=='coord'?colorMat(mats,act[0].materia):''}">${act.map(celda).join('<hr style="margin:3px 0;border:0;border-top:1px solid #0002">')}</td>`:'<td class="cell empty">—</td>';
-        }
-        h+='</tr>';
-      });
-      $('vOut').innerHTML=h+'</table><div class="legend" style="margin-top:8px">'+leyendaMat(cs,mats)+'<span class="co">Coordinación</span><span class="bad">Dos clases del mismo grupo a la vez</span></div>';
-    }
-    $('vD').onchange=e=>{vDia=Number(e.target.value);render()};$('vT').onchange=e=>{vTur=e.target.value;render()};
-  }else{
-    const docs=[...new Set(S.clases.map(c=>c.docente.trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
-    if(!docs.includes(vDoc))vDoc=docs[0]||'';
-    $('vCtl').innerHTML=`<label>Docente<select id="vP">${docs.map(d=>`<option ${d===vDoc?'selected':''}>${esc(d)}</option>`).join('')}</select></label>`;
-    if(!vDoc){$('vOut').innerHTML='<span class="empty">Aún no hay docentes cargados.</span>';return}
-    const cs=S.clases.filter(c=>norm(c.docente)===norm(vDoc));
-    const mal=new Set(), pares=[];
-    cs.forEach((a,i)=>cs.slice(i+1).forEach(b=>{if(a.dia===b.dia&&solapa(intervalo(a),intervalo(b))){mal.add(a.id);mal.add(b.id);pares.push([a,b])}}));
-    const hC=cs.filter(c=>c.tipo!=='coord').reduce((t,c)=>t+c.cant,0), hK=cs.filter(c=>c.tipo==='coord').reduce((t,c)=>t+c.cant,0);
-    let h=pares.length?pares.map(([a,b])=>`<div class="alert"><b>${DIAS[a.dia]}</b>: ${esc(nomG(a))} (${horaTxt(a)}) se superpone con ${esc(nomG(b))} (${horaTxt(b)}).</div>`).join(''):'<div class="good">✔ '+esc(vDoc)+' no tiene dos clases o coordinaciones en el mismo día y horario.</div>';
-    h+=`<div class="row" style="margin:10px 0"><span class="ok" style="padding:6px 12px;border-radius:8px"><b>${hC}</b> h de clase</span><span class="co" style="padding:6px 12px;border-radius:8px"><b>${hK}</b> h de coordinación</span><span style="padding:6px 12px;border-radius:8px;background:#ede9fe;color:#5b21b6"><b>${hC+hK}</b> h en total por semana</span></div>`;
-    const mats=matsDe(cs);
-    Object.entries(TURNOS).forEach(([k,T])=>{
-      const ct=cs.filter(c=>c.turno===k); if(!ct.length)return;
-      h+=`<h3 style="font-size:13px;margin:12px 0 6px">${T.n}</h3><table><tr><th>Hora</th>${DIAS.map(d=>`<th>${d}</th>`).join('')}</tr>`;
-      T.h.forEach((x,i)=>{
-        h+=`<tr><th class="l">${i+1}ª<br><small>${x}</small></th>`;
-        DIAS.forEach((d,di)=>{
-          const act=ct.filter(c=>c.dia===di&&c.desde-1<=i&&i<c.desde-1+c.cant);
-          const bad=act.length>1||act.some(c=>mal.has(c.id));
-          h+=act.length?`<td class="cell ${bad?'bad':act.every(c=>c.tipo==='coord')?'co':''}" style="${!bad&&act.length===1&&act[0].tipo!=='coord'?colorMat(mats,act[0].materia):''}">${act.map(c=>`<b style="font-size:12px">${esc(c.tipo==='coord'?'Coordinación':c.grupo)}</b><small>${esc(c.tipo==='coord'?'':c.materia)}</small>${lugar(c)?`<small>📍 ${esc(lugar(c))}</small>`:''}`).join('<hr style="margin:3px 0;border:0;border-top:1px solid #0002">')}</td>`:'<td class="cell empty">—</td>';
-        });
-        h+='</tr>';
-      });
-      h+='</table>';
-    });
-    h+='<div class="legend" style="margin-top:8px">'+leyendaMat(cs,mats)+'<span class="co">Coordinación</span><span class="bad">Superposición</span></div>';
-    $('vOut').innerHTML=h;
-    $('vP').onchange=e=>{vDoc=e.target.value;render()};
-  }
-}
-function ahora(){
-  const n=new Date(), d=n.getDay();
-  $('qDia').value=d>=1&&d<=5?d-1:0;
-  $('qHora').value=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
-  libres();
-}
-$('qDia').onchange=libres;$('qHora').oninput=libres;$('qAlu').oninput=libres;$('qAhora').onclick=ahora;
-
-/* ---------- archivo ---------- */
-function descargar(nombre,txt,tipo){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:tipo}));a.download=nombre;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
-$('bExp').onclick=()=>descargar('horarios.json',JSON.stringify(S,null,1),'application/json');
-$('bImp').onclick=()=>$('file').click();
-$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.clases))throw 0;S=migrar(d);guardar();render()}catch(x){alert('El archivo no es válido.')}};r.readAsText(f);e.target.value=''};
-$('bCsv').onclick=()=>{
-  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
-  const rows=[['Tipo','Docente','Grupo','Materia','Día','Turno','Horario','Horas','Recurso','Salón']].concat(
-    S.clases.map(c=>[c.tipo==='coord'?'Coordinación':'Clase',c.docente,c.grupo,c.materia,DIAS[c.dia],TURNOS[c.turno].n,horaTxt(c),c.cant,REC[c.rec]||'',c.salon]));
-  descargar('horarios.csv','﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv');
-};
-$('bClr').onclick=()=>{if(confirm('¿Borrar todas las clases cargadas?')){S.clases=[];guardar();limpiarForm();render()}};
-$('bEj').onclick=()=>{
-  const m=(docente,grupo,materia,dia,turno,desde,cant,rec,salon='')=>({id:'e'+Math.random().toString(36).slice(2,8),docente,grupo,materia,dia,turno,desde,cant,rec,salon});
-  S.clases=S.clases.concat([
-    m('Docente A','2ºMA','Programación Avanzada',2,'vesp',3,2,'inf'),
-    m('Docente B','3ºMB','Programación Full Stack',2,'vesp',3,2,'inf'),
-    m('Docente C','2ºMA','Redes Informáticas',2,'vesp',4,1,'inf'),
-    m('Docente D','3ºA','Cocina profesional',2,'vesp',3,2,'coc'),
-    m('Docente E','2ºDA','Cocina profesional',2,'vesp',4,1,'coc'),
-    m('Docente F','7ºA','Tecnología',2,'vesp',3,2,'','Salón 1')]);
-  if(!S.salones.length)S.salones=[{n:'Salón 1',cap:30},{n:'Salón 2',cap:24},{n:'Salón 3',cap:40}];
-  guardar();render();
-};
-
 /* ---------- pestañas ---------- */
-const TABS=['libres','clases','horarios','recursos','conflictos','config'];
+const TABS=['libres','docentes','grupos','horarios','recursos','conflictos','config'];
 function showTab(t){
   if(!TABS.includes(t))t='libres';
+  render();
   TABS.forEach(k=>$('t-'+k).classList.toggle('on',k===t));
   $('nav').querySelectorAll('button').forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
   try{localStorage.setItem(KEY+'-tab',t)}catch(e){}
@@ -562,14 +743,15 @@ function showTab(t){
 }
 $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 $('estado').onclick=()=>showTab('conflictos');
+$('qDia').onchange=libres;$('qHora').oninput=libres;$('qAlu').oninput=libres;$('qAhora').onclick=ahora;
 
 /* ---------- inicio ---------- */
 $('fDia').innerHTML=DIAS.map((d,i)=>`<option value="${i}">${d}</option>`).join('');
-$('fTur').innerHTML=Object.entries(TURNOS).map(([k,t])=>`<option value="${k}">${t.n}</option>`).join('');
 $('qDia').innerHTML=DIAS.map((d,i)=>`<option value="${i}">${d}</option>`).join('');
-cargar();llenarHoras();ahora();render();
+$('fTur').innerHTML=Object.entries(TURNOS).map(([k,t])=>`<option value="${k}">${t.n}</option>`).join('');
+cargar();llenarHoras();togTipo();ahora();render();
 let t0='';try{t0=localStorage.getItem(KEY+'-tab')||''}catch(e){}
-showTab(t0||(S.clases.length?'libres':'clases'));
+showTab(t0||(S.clases.length?'libres':'docentes'));
 </script>
 </body>
 </html>
