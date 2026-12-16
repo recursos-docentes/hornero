@@ -1,4 +1,8 @@
-# 🐦 Hornero
+<p align="center">
+  <img src="hornero-icono.svg" alt="Hornero" width="120">
+</p>
+
+<h1 align="center">Hornero</h1>
 
 **Hornero** es una herramienta web para armar los horarios de los docentes y controlar el uso de los salones y espacios de un centro educativo, de modo que nunca se asigne dos veces el mismo lugar, grupo o docente en el mismo momento.
 
@@ -54,5 +58,7 @@ No necesita instalación, registro ni servidor: es una única página (`index.ht
 
 ---
 
-**Recurso diseñado por Prof. Elizabeth Izquierdo · 2026**
-Para sugerencias, aportes, etc., escribir a [eliza17.info@gmail.com](mailto:eliza17.info@gmail.com)
+<p align="center">
+  Recurso diseñado por Prof. Elizabeth Izquierdo · 2026<br>
+  Para sugerencias, aportes, etc., escribir a <a href="mailto:eliza17.info@gmail.com">eliza17.info@gmail.com</a>
+</p>
